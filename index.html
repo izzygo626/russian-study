@@ -271,6 +271,9 @@ code { background: var(--bg); padding: 1px 5px; border-radius: 6px; font-size: .
 .dts i.on { background: var(--green); }
 .search { border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 9px 12px; font-size: 13px; min-width: 180px; }
 .search:focus { outline: 2px solid var(--green-l); border-color: var(--green); }
+.search.big { width: 100%; font-size: 15px; padding: 13px 14px; border-radius: 14px; margin-top: 8px; }
+.searchcard { border: 1px solid var(--green-l); }
+.searchcard h2 { font-size: 15px; }
 .spk { border: 0; background: var(--blue-l); color: #0b7fb3; border-radius: 10px; padding: 4px 8px; font-size: 14px; flex: none; }
 .spk:hover { filter: brightness(.96); }
 
@@ -1053,6 +1056,113 @@ window.RSDATA = {"words":[{"id":"w:а","ru":"а","ko":"그런데, 그리고","po
     });
   }
 
+  /* ---------------- 통합 검색 ---------------- */
+  function searchAll(term, decks, opts) {
+    opts = opts || {};
+    var q = norm(term).trim();
+    if (!q) return null;
+    var limit = opts.limit || 8;
+    function rank(s) {
+      var v = norm(s);
+      if (!v) return -1;
+      if (v === q) return 0;
+      if (v.indexOf(q) === 0) return 1;
+      if (v.indexOf(q) >= 0) return 2;
+      return -1;
+    }
+    function best(texts) {
+      var b = -1;
+      for (var i = 0; i < texts.length; i++) {
+        var r = rank(texts[i]);
+        if (r >= 0 && (b < 0 || r < b)) b = r;
+      }
+      return b;
+    }
+    function formHit(forms, fields) {
+      for (var i = 0; i < forms.length; i++) {
+        if (forms[i] && forms[i] !== '—' && rank(forms[i]) >= 0) {
+          return { form: forms[i], field: fields ? fields[i] : '' };
+        }
+      }
+      return null;
+    }
+    var out = { q: q, nouns: [], adjs: [], verbs: [], words: [], sentences: [],
+      counts: { nouns: 0, adjs: 0, verbs: 0, words: 0, sentences: 0 } };
+
+    (decks.nouns || []).forEach(function (n) {
+      var fields = FIELD_ORDER;
+      var forms = fields.map(function (f) { return n.f[f]; });
+      var r = best([n.n, n.t, n.note || ''].concat(forms));
+      if (r < 0) return;
+      var hit = formHit(forms, fields);
+      out.counts.nouns++;
+      if (out.nouns.length >= limit) return;
+      out.nouns.push({
+        type: 'noun', id: nounId(n), rank: r, title: n.n,
+        sub: n.t + (hit && hit.form !== n.n ? ' · ' + hit.form + ' (' + fieldLabel(hit.field) + ')' : ''),
+        badge: n.g === 'm' ? '남' : n.g === 'f' ? '여' : '중'
+      });
+    });
+
+    (decks.adjs || []).forEach(function (a) {
+      var forms = adjFormList(a, ['m', 'f', 'n', 'pl']).map(function (t) { return t.form; });
+      var r = best([a.n, a.t, a.note || ''].concat(forms));
+      if (r < 0) return;
+      var hit = formHit(forms);
+      out.counts.adjs++;
+      if (out.adjs.length >= limit) return;
+      out.adjs.push({
+        type: 'adj', id: adjId(a), rank: r, title: a.n,
+        sub: a.t + (hit && hit.form !== a.n ? ' · ' + hit.form : ''), badge: '형'
+      });
+    });
+
+    (decks.verbs || []).forEach(function (v) {
+      var texts = [v.inf, v.pf || '', v.t, v.gov || '', v.note || '']
+        .concat(v.pres || [], v.past || [], v.pres2 || [], v.past2 || []);
+      var r = best(texts);
+      if (r < 0) return;
+      var hit = null;
+      if (r >= 2) {
+        var pool = (v.pres || []).concat(v.past || [], v.pres2 || [], v.past2 || []);
+        hit = formHit(pool);
+      }
+      out.counts.verbs++;
+      if (out.verbs.length >= limit) return;
+      out.verbs.push({
+        type: 'verb', id: verbId(v), inf: v.inf, rank: r,
+        title: v.inf + (v.pf ? ' / ' + v.pf : ''),
+        sub: v.t + (hit ? ' · ' + hit.form : ''), badge: '동'
+      });
+    });
+
+    (decks.words || []).forEach(function (w) {
+      var r = best([w.ru, w.ko, w.note || '', posLabel(w.pos)]);
+      if (r < 0) return;
+      out.counts.words++;
+      if (out.words.length >= limit) return;
+      out.words.push({
+        type: 'word', id: wordId(w), rank: r, title: w.ru, sub: w.ko, badge: posLabel(w.pos)
+      });
+    });
+
+    (decks.sentences || []).forEach(function (s) {
+      var r = best([s.ru, s.ko, s.note || '']);
+      if (r < 0) return;
+      out.counts.sentences++;
+      if (out.sentences.length >= limit) return;
+      out.sentences.push({
+        type: 'sent', id: sentId(s), rank: r, title: s.ru, sub: s.ko, badge: '문'
+      });
+    });
+
+    ['nouns', 'adjs', 'verbs', 'words', 'sentences'].forEach(function (k) {
+      out[k].sort(function (a, b) { return a.rank - b.rank; });
+    });
+    out.total = out.counts.nouns + out.counts.adjs + out.counts.verbs + out.counts.words + out.counts.sentences;
+    return out;
+  }
+
   /* ---------------- 세션 ---------------- */
   function buildSession(opts) {
     var kind = opts.kind;
@@ -1427,7 +1537,7 @@ window.RSDATA = {"words":[{"id":"w:а","ru":"а","ko":"그런데, 그리고","po
     norm: norm, check: check, gradeAny: gradeAny, shuffle: shuffle, pick: pick,
     nounQ: nounQ, adjQ: adjQ, verbQ: verbQ, sentQ: sentQ, genderQ: genderQ, wordQ: wordQ,
     softTip: softTip, endsSoft: endsSoft,
-    buildSession: buildSession, reviewQuestions: reviewQuestions,
+    buildSession: buildSession, reviewQuestions: reviewQuestions, searchAll: searchAll,
     xpFor: xpFor, nounId: nounId, adjId: adjId, verbId: verbId, sentId: sentId, wordId: wordId,
     autoDecline: autoDecline, parseImport: parseImport, mergeImport: mergeImport,
     genderWord: genderWord, fieldLabel: fieldLabel, impAccept: impAccept,
@@ -1627,7 +1737,8 @@ window.App = (function () {
       verbMode: 'past', verbFormat: 'type', verbFilter: 'all',
       sentMode: 'tiles', sentCat: 'all',
       noteTab: 'wrong', q: '', gender: 'all', softOnly: false, gramOpen: 'cases',
-      wordPos: 'all', wordPosMode: 'recall'
+      wordPos: 'all', wordPosMode: 'recall',
+      gsearch: '', vq: '', sq: ''
     }
   };
 })();
@@ -1686,6 +1797,12 @@ window.App = (function () {
         '<h1>러시아어, 오늘도 한 걸음 🇷🇺</h1>' +
         '<p class="sub">단어 6격부터 동사 변화, 작문까지 — 하루 10분이면 충분해요.</p></div>' +
         '<div class="ring" style="--p:' + p + '"><div><b>' + st.todayXp + '</b><span>/' + st.goal + ' XP</span></div></div>' +
+      '</section>' +
+
+      '<section class="card searchcard">' +
+        '<div class="row between wrap"><h2>🔍 단어 · 문장 통합 검색</h2><small>명사·형용사·동사·기타 어휘·문장</small></div>' +
+        '<input id="hsearch" class="search big" autocomplete="off" placeholder="러시아어나 한국어로 바로 찾기 (예: тетрадь, 공책, читаю)" value="">' +
+        '<p class="hint">원형·뜻은 물론 격 변화형(тетради)과 동사 활용형(читаю)까지 찾아요.</p>' +
       '</section>' +
 
       '<section class="card goalcard">' +
@@ -1752,11 +1869,55 @@ window.App = (function () {
   }
 
   /* ============================================================ WORDS */
+  function searchPanel() {
+    var q = SET.gsearch || '';
+    var res = q ? L.searchAll(q, App.decks()) : null;
+    var total = res ? res.total : 0;
+    return '<section class="card searchcard">' +
+      '<div class="row between wrap"><h2>🔍 통합 단어 검색</h2><small>명사·형용사·동사·기타 어휘·문장</small></div>' +
+      '<input id="gsearch" class="search big" autocomplete="off" placeholder="러시아어·한국어로 검색 (예: тетрадь, 공책, тетради, читаю)" value="' + esc(q) + '">' +
+      (q
+        ? '<div class="row between mt8"><small>' + total + '개 결과</small><button class="mini" data-act="clearSearch">✕ 지우기</button></div>'
+        : '<p class="hint">원형·뜻은 물론 격 변화형(тетради)과 동사 활용형(читаю)까지 한 번에 찾아요.</p>') +
+      '</section>';
+  }
+
+  function searchResults() {
+    var q = SET.gsearch || '';
+    var res = q ? L.searchAll(q, App.decks(), { limit: 30 }) : null;
+    if (!res || !res.total) {
+      return '<section class="card"><p class="empty">결과가 없어요. 러시아어 원형이나 한국어 뜻으로 다시 검색해 보세요.</p></section>';
+    }
+    function group(title, rows, act) {
+      if (!rows || !rows.length) return '';
+      return '<section class="card"><div class="row between"><h2>' + title + ' <small>(' + rows.length + ')</small></h2></div>' +
+        '<div class="dlist">' + rows.map(function (r) {
+          var attrs = 'data-act="' + act + '"';
+          if (r.type === 'noun' || r.type === 'adj') attrs += ' data-d="' + (r.type === 'noun' ? 'n' : 'a') + '" data-id="' + esc(r.id) + '"';
+          else if (r.type === 'verb') attrs += ' data-inf="' + esc(r.inf) + '"';
+          else attrs += ' data-id="' + esc(r.id) + '"';
+          return '<button class="drow" ' + attrs + '>' +
+            '<span class="dw"><b>' + esc(r.title) + '</b><small>' + esc(r.sub) + '</small></span>' +
+            '<span class="gb gt">' + esc(r.badge) + '</span></button>';
+        }).join('') + '</div></section>';
+    }
+    var html = '<div class="row between wrap mt8"><small>«' + esc(q) + '» 검색 결과 ' + res.total + '개</small>' +
+      '<small>항목을 누르면 변화표·연습으로 바로 가요</small></div>';
+    html += group('📚 명사', res.nouns, 'detail');
+    html += group('🎨 형용사', res.adjs, 'detail');
+    html += group('🔁 동사', res.verbs, 'openVerbResult');
+    html += group('🔤 기타 어휘', res.words, 'openWord');
+    html += group('✍️ 문장', res.sentences, 'openSentResult');
+    return html;
+  }
+
   function words() {
     var deck = SET.deck;
     var isNoun = deck === 'nouns';
     var isAdj = deck === 'adjs';
-    var html = '<div class="phead"><div><p class="kicker">단어 · 6격</p><h1>' +
+    var html = searchPanel();
+    if (SET.gsearch) return h(html + searchResults());
+    html += '<div class="phead"><div><p class="kicker">단어 · 6격</p><h1>' +
       (isNoun ? '명사 12격 완전 정복' : isAdj ? '형용사 성·수·격' : '기타 어휘') + '</h1>' +
       '<p class="sub">' + (isNoun
         ? '주격·생격·여격·대격·조격·전치격을 단수와 복수로 모두 익혀요.'
@@ -1931,7 +2092,13 @@ window.App = (function () {
 
   function verbs() {
     var all = App.verbs();
+    var vq = L.norm(SET.vq || '');
     var list = all.filter(function (v) {
+      if (vq) {
+        var hay = [v.inf, v.pf || '', v.t, v.gov || '', (v.pres || []).join(' '), (v.past || []).join(' '),
+          (v.pres2 || []).join(' '), (v.past2 || []).join(' ')].join(' ');
+        if (L.norm(hay).indexOf(vq) < 0) return false;
+      }
       var f = SET.verbFilter;
       if (f === 'all') return true;
       if (f === 'reflexive') return /ся$/.test(v.inf);
@@ -1976,7 +2143,9 @@ window.App = (function () {
         (SET.verbMode === 'past' ? '과거형 연습 시작 (10문제)' : '연습 시작 (10문제)') + '</button>' +
     '</div>';
 
-    html += '<section class="card"><div class="row between"><h2>동사 목록 <small>(' + list.length + ')</small></h2><small>행을 누르면 변화표</small></div><div class="vlist">';
+    html += '<section class="card"><div class="row between wrap"><h2>동사 목록 <small>(' + list.length + ')</small></h2>' +
+      '<input id="vsearch" class="search" autocomplete="off" placeholder="🔍 동사 · 뜻 검색" value="' + esc(SET.vq || '') + '"></div>' +
+      '<p class="hint">행을 누르면 변화표가 펼쳐져요. 완료상·현재형(читаю)으로도 찾을 수 있어요.</p><div class="vlist">';
     html += list.map(function (v) {
       var open = SET.openVerb === v.inf;
       return '<div class="vitem' + (open ? ' open' : '') + '">' +
@@ -2019,7 +2188,12 @@ window.App = (function () {
   function sentences() {
     var all = App.sentences();
     var cat = SET.sentCat;
-    var list = all.filter(function (s) { return cat === 'all' || s.cat === cat; });
+    var sq = L.norm(SET.sq || '');
+    var list = all.filter(function (s) {
+      if (cat !== 'all' && s.cat !== cat) return false;
+      if (!sq) return true;
+      return L.norm([s.ru, s.ko, s.note || ''].join(' ')).indexOf(sq) >= 0;
+    });
 
     var html = '<div class="phead"><div><p class="kicker">작문 · 회화</p><h1>문장으로 익히는 러시아어</h1>' +
       '<p class="sub">단어 타일로 어순을 잡고, 한국어만 보고 직접 작문해요.</p></div>' +
@@ -2040,7 +2214,9 @@ window.App = (function () {
         (SET.sentMode === 'tiles' ? '타일 작문 시작' : SET.sentMode === 'typing' ? '작문 시작' : '받아쓰기 시작') + ' (8문장)</button>' +
     '</div>';
 
-    html += '<section class="card"><h2>문장 목록</h2><div class="slist">' + list.map(function (s) {
+    html += '<section class="card"><div class="row between wrap"><h2>문장 목록 <small>(' + list.length + ')</small></h2>' +
+      '<input id="ssearch" class="search" autocomplete="off" placeholder="🔍 문장 · 뜻 검색" value="' + esc(SET.sq || '') + '"></div>' +
+      '<div class="slist">' + list.map(function (s) {
       var c = D.cats.filter(function (x) { return x.key === s.cat; })[0];
       return '<div class="sitem">' +
         '<div class="srow"><b>' + esc(s.ru) + '</b>' + say(s.ru) + '</div>' +
@@ -2963,6 +3139,28 @@ window.App = (function () {
     gender: function (el) { SET.gender = el.dataset.g; render(); },
     softOnly: function () { SET.softOnly = !SET.softOnly; render(); },
     detail: function (el) { wordDetail(el.dataset.id); },
+    clearSearch: function () { SET.gsearch = ''; render(); },
+    openWord: function (el) {
+      var w = App.words().filter(function (x) { return L.wordId(x) === el.dataset.id; })[0];
+      if (!w) return;
+      openModal('<div class="mhead"><div><h2>' + esc(w.ru) + '</h2>' +
+        '<p>' + esc(w.ko) + ' · ' + esc(L.posLabel(w.pos)) + '</p></div>' + V.say(w.ru) + '</div>' +
+        (w.note ? '<p class="note">💡 ' + esc(w.note) + '</p>' : '') +
+        '<div class="row gap8 wrap mt12"><button class="btn green" data-act="drillWord" data-id="' + esc(L.wordId(w)) + '">이 어휘 연습 (5문제)</button>' +
+        '<button class="btn ghost" data-act="closeModal">닫기</button></div>');
+    },
+    openVerbResult: function (el) {
+      SET.tab = 'verbs'; SET.openVerb = el.dataset.inf; SET.gsearch = ''; render();
+    },
+    openSentResult: function (el) {
+      var s2 = App.sentences().filter(function (x) { return L.sentId(x) === el.dataset.id; })[0];
+      if (!s2) return;
+      openModal('<div class="mhead"><div><h2>' + esc(s2.ru) + '</h2><p>' + esc(s2.ko) + '</p></div>' + V.say(s2.ru) + '</div>' +
+        (s2.note ? '<p class="note">💡 ' + esc(s2.note) + '</p>' : '') +
+        '<div class="row gap8 wrap mt12"><button class="btn green" data-act="startS" data-id="' + esc(L.sentId(s2)) + '" data-mode="tiles">타일 작문</button>' +
+        '<button class="btn ghost" data-act="startS" data-id="' + esc(L.sentId(s2)) + '" data-mode="typing">직접 작문</button>' +
+        '<button class="btn ghost" data-act="closeModal">닫기</button></div>');
+    },
     verbFormat: function (el) { SET.verbFormat = el.dataset.f; render(); },
     verbFilter: function (el) { SET.verbFilter = el.dataset.f; render(); },
     verbToggle: function (el) { SET.openVerb = SET.openVerb === el.dataset.inf ? null : el.dataset.inf; render({ keepScroll: true }); },
@@ -3160,9 +3358,32 @@ window.App = (function () {
     }
   });
 
+  function focusSearch(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.focus();
+    try { el.setSelectionRange(el.value.length, el.value.length); } catch (e2) {}
+  }
+
   document.addEventListener('input', function (e) {
     var t = e.target;
     if (t.id === 'answerInput' && S) S.input = t.value;
+    if (t.id === 'hsearch') {
+      SET.gsearch = t.value; SET.tab = 'words';
+      render({ keepScroll: true }); focusSearch('gsearch'); return;
+    }
+    if (t.id === 'gsearch') {
+      SET.gsearch = t.value;
+      render({ keepScroll: true }); focusSearch('gsearch'); return;
+    }
+    if (t.id === 'vsearch') {
+      SET.vq = t.value;
+      render({ keepScroll: true }); focusSearch('vsearch'); return;
+    }
+    if (t.id === 'ssearch') {
+      SET.sq = t.value;
+      render({ keepScroll: true }); focusSearch('ssearch'); return;
+    }
     if (t.id === 'deckSearch' || t.id === 'wordSearch') {
       SET.q = t.value;
       var view = document.getElementById('view');
