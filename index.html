@@ -779,7 +779,7 @@ window.RSDATA = {"words":[{"id":"w:а","ru":"а","ko":"그런데, 그리고","po
   function endsSoft(w) { return String(w || '').charAt(String(w || '').length - 1) === '\u044c'; }
 
   function softTip(n) {
-    var w = n.n || '';
+    var w = String(n.n || '').replace(/\u0301/g, '');
     if (w === 'мать' || w === 'дочь') return 'мать / дочь는 -ер-로 변하는 여성 명사 (матери, дочери)';
     if (w.endsWith('тель')) return '-тель로 끝나면 남성 (учитель, преподаватель, писатель)';
     if (w.endsWith('арь')) return '-арь로 끝나면 남성 (словарь, календарь, фонарь)';
@@ -2107,14 +2107,14 @@ window.App = (function () {
       '<div class="card softcard">' +
         '<div class="row between wrap">' +
           '<div><h2>⚖️ -ь로 끝나는 명사의 성별</h2>' +
-          '<p class="hint">словарь(남) · тетрадь(여) — 겉모습이 같아도 성별이 달라요. 생격으로 확인하는 습관을 들여요.</p></div>' +
+          '<p class="hint">слова́рь(남) · тетра́дь(여) — 겉모습이 같아도 성별이 달라요. 생격으로 확인하는 습관을 들여요.</p></div>' +
           '<button class="btn green sm" data-act="start" data-kind="nouns" data-mode="gender">성별 판별 10문제</button>' +
         '</div>' +
         '<div class="softchips">' +
-          ['словарь', 'день', 'портфель', 'учитель'].map(function (w) {
+          ['слова́рь', 'де́нь', 'портфе́ль', 'учи́тель'].map(function (w) {
             return '<span class="sgm">' + w + ' <b>м</b></span>';
           }).join('') +
-          ['тетрадь', 'ночь', 'площадь', 'жизнь'].map(function (w) {
+          ['тетра́дь', 'но́чь', 'пло́щадь', 'жи́знь'].map(function (w) {
             return '<span class="sgf">' + w + ' <b>ж</b></span>';
           }).join('') +
         '</div>' +
@@ -2249,7 +2249,7 @@ window.App = (function () {
   function verbTag(v) {
     var tags = [];
     if (/ся$/.test(v.inf)) tags.push('재귀');
-    if (['идти', 'ходить', 'ехать', 'ездить'].indexOf(v.inf) >= 0) tags.push('운동');
+    if (['идти', 'ходить', 'ехать', 'ездить'].indexOf(L.norm(v.inf)) >= 0) tags.push('운동');
     if (!v.pf) tags.push('상 없음');
     if (/불규칙|혼합변화/.test(v.note || '')) tags.push('불규칙');
     return tags;
@@ -2267,7 +2267,7 @@ window.App = (function () {
       var f = SET.verbFilter;
       if (f === 'all') return true;
       if (f === 'reflexive') return /ся$/.test(v.inf);
-      if (f === 'motion') return ['идти', 'ходить', 'ехать', 'ездить'].indexOf(v.inf) >= 0;
+      if (f === 'motion') return ['идти', 'ходить', 'ехать', 'ездить'].indexOf(L.norm(v.inf)) >= 0;
       if (f === 'irregular') return /불규칙|혼합변화/.test(v.note || '');
       if (f === 'nopf') return !v.pf;
       return true;
