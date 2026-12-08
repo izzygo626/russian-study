@@ -1,0 +1,15 @@
+{
+  "name": "영어 이디엄·콜로케이션 클래스카드",
+  "short_name": "영단어 카드",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#f4f6fb",
+  "theme_color": "#3b5bdb",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

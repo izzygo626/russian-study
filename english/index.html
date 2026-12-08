@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="영단어 카드">
+<meta name="theme-color" content="#3b5bdb">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<title>영어 이디엄·콜로케이션 클래스카드</title>
+<style>
+:root {
+  --bg: #f4f6fb;
+  --surface: #ffffff;
+  --surface-2: #eef2f9;
+  --text: #151926;
+  --muted: #667085;
+  --border: #e2e8f0;
+  --primary: #3b5bdb;
+  --primary-soft: #edf2ff;
+  --know: #0ca678;
+  --know-soft: #e6fcf5;
+  --unknow: #f03e3e;
+  --unknow-soft: #fff5f5;
+  --hl-y: #fff3a1;
+  --hl-b: #d0ebff;
+  --hl-p: #ffd6e0;
+  --hl-y-txt: #7c5800;
+  --hl-b-txt: #0b4f8a;
+  --hl-p-txt: #9b1c3c;
+  --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+  --radius: 18px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f131c;
+    --surface: #181e2c;
+    --surface-2: #222a3d;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --border: #2b354b;
+    --primary: #5c7cfa;
+    --primary-soft: #1e2949;
+    --know: #20c997;
+    --know-soft: #112e26;
+    --unknow: #ff6b6b;
+    --unknow-soft: #36191e;
+    --hl-y: #4d3e08;
+    --hl-b: #123757;
+    --hl-p: #4d1929;
+    --hl-y-txt: #ffe066;
+    --hl-b-txt: #74c0fc;
+    --hl-p-txt: #faa2c1;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg); color: var(--text);
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+  line-height: 1.45;
+  min-height: 100%;
+}
+.app {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 12px 14px calc(24px + env(safe-area-inset-bottom));
+}
+
+/* Header */
+.top-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-bottom: 10px;
+}
+.brand {
+  display: flex; align-items: center; gap: 8px;
+}
+.brand-badge {
+  background: var(--primary); color: #fff;
+  font-family: 'Jua', 'Pretendard', sans-serif;
+  font-size: 13px; padding: 4px 10px; border-radius: 999px;
+}
+.brand h1 {
+  margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.3px;
+}
+.stats-pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; font-weight: 700;
+  background: var(--surface); border: 1px solid var(--border);
+  padding: 5px 10px; border-radius: 999px;
+  display: flex; gap: 8px; align-items: center;
+}
+.stats-pill .k { color: var(--know); }
+.stats-pill .u { color: var(--unknow); }
+
+/* Scope Bar */
+.scope-row {
+  display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px;
+  scrollbar-width: none;
+}
+.scope-row::-webkit-scrollbar { display: none; }
+.chip {
+  flex: 0 0 auto;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all 0.15s;
+}
+.chip.active {
+  background: var(--primary); color: #fff; border-color: var(--primary);
+}
+.chip.unknow-chip.active {
+  background: var(--unknow); border-color: var(--unknow);
+}
+select.chip {
+  padding-right: 24px;
+}
+
+/* Mode Tabs */
+.tabs {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+  background: var(--surface-2); padding: 4px; border-radius: 14px;
+  margin-bottom: 14px;
+}
+.tab-btn {
+  border: none; background: transparent; color: var(--muted);
+  padding: 8px 4px; border-radius: 10px; font-size: 13px; font-weight: 700;
+  cursor: pointer; transition: all 0.15s;
+}
+.tab-btn.active {
+  background: var(--surface); color: var(--primary);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+}
+
+/* Progress */
+.prog-wrap {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
+}
+.prog-bar {
+  flex: 1; height: 7px; background: var(--surface-2); border-radius: 999px; overflow: hidden;
+}
+.prog-fill {
+  height: 100%; background: var(--primary); border-radius: 999px; transition: width 0.25s;
+}
+.prog-txt {
+  font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--muted); font-weight: 700;
+}
+
+/* Controls row */
+.ctrl-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px;
+}
+.mini-btn {
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  padding: 6px 11px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.mini-btn.on {
+  background: var(--primary-soft); color: var(--primary); border-color: var(--primary);
+}
+
+/* Flashcard */
+.card-stage {
+  perspective: 1000px;
+  margin-bottom: 14px;
+}
+.flashcard {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 22px; box-shadow: var(--shadow);
+  min-height: 290px; padding: 20px 22px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  cursor: pointer; user-select: none; position: relative;
+  transition: transform 0.15s ease;
+}
+.flashcard:active { transform: scale(0.99); }
+.fc-top {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+}
+.unit-tag {
+  font-size: 12px; font-weight: 700; color: var(--primary);
+  background: var(--primary-soft); padding: 4px 10px; border-radius: 8px;
+}
+.fc-actions-top { display: flex; gap: 6px; align-items: center; }
+.speak-btn {
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+  width: 34px; height: 34px; border-radius: 50%; font-size: 15px;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.fc-body {
+  text-align: center; padding: 24px 6px; flex: 1;
+  display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 16px;
+}
+.fc-front {
+  font-size: 26px; font-weight: 800; letter-spacing: -0.3px; word-break: keep-all;
+}
+.fc-divider {
+  width: 48px; height: 3px; border-radius: 99px; background: var(--border);
+}
+.fc-back {
+  font-size: 19px; font-weight: 700; color: var(--primary);
+  opacity: 0; transform: translateY(6px); transition: all 0.18s;
+}
+.flashcard.flipped .fc-back {
+  opacity: 1; transform: translateY(0);
+}
+.fc-hint-tap {
+  font-size: 12px; color: var(--muted); text-align: center;
+}
+.flashcard.flipped .fc-hint-tap { visibility: hidden; }
+
+/* Highlight badges */
+.hl-y { background: var(--hl-y); color: var(--hl-y-txt); padding: 2px 7px; border-radius: 6px; font-weight: 700; font-size: 11px; }
+.hl-b { background: var(--hl-b); color: var(--hl-b-txt); padding: 2px 7px; border-radius: 6px; font-weight: 700; font-size: 11px; }
+.hl-p { background: var(--hl-p); color: var(--hl-p-txt); padding: 2px 7px; border-radius: 6px; font-weight: 700; font-size: 11px; }
+
+/* Know / Unknow buttons */
+.judge-row {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+}
+.judge-btn {
+  border: none; border-radius: 16px; padding: 15px 12px;
+  font-size: 16px; font-weight: 800; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  transition: transform 0.1s;
+}
+.judge-btn:active { transform: scale(0.97); }
+.btn-unknow { background: var(--unknow-soft); color: var(--unknow); border: 1.5px solid var(--unknow); }
+.btn-know { background: var(--know-soft); color: var(--know); border: 1.5px solid var(--know); }
+
+/* Quiz (Recall) */
+.quiz-box {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 20px; padding: 20px; box-shadow: var(--shadow);
+}
+.quiz-q {
+  font-size: 22px; font-weight: 800; text-align: center; margin: 16px 0 20px;
+}
+.opts { display: grid; gap: 10px; }
+.opt-btn {
+  text-align: left; border: 1.5px solid var(--border); background: var(--surface);
+  color: var(--text); padding: 14px 16px; border-radius: 14px;
+  font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.12s;
+}
+.opt-btn.correct { background: var(--know-soft); border-color: var(--know); color: var(--know); }
+.opt-btn.wrong { background: var(--unknow-soft); border-color: var(--unknow); color: var(--unknow); }
+
+/* Spell */
+.spell-input {
+  width: 100%; padding: 14px 16px; border-radius: 14px;
+  border: 2px solid var(--border); background: var(--surface-2); color: var(--text);
+  font-size: 17px; font-weight: 700; outline: none; margin-bottom: 10px;
+}
+.spell-input:focus { border-color: var(--primary); background: var(--surface); }
+.spell-feedback {
+  min-height: 28px; font-size: 14px; font-weight: 700; margin-bottom: 10px; text-align: center;
+}
+.spell-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.primary-btn {
+  border: none; background: var(--primary); color: #fff;
+  padding: 13px; border-radius: 14px; font-size: 15px; font-weight: 800; cursor: pointer;
+}
+
+/* Match game */
+.match-head {
+  display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+  font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700;
+}
+.match-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+}
+.match-col { display: grid; gap: 8px; }
+.m-tile {
+  border: 1.5px solid var(--border); background: var(--surface); color: var(--text);
+  border-radius: 14px; padding: 12px 10px; font-size: 13px; font-weight: 700;
+  min-height: 62px; display: flex; align-items: center; justify-content: center; text-align: center;
+  cursor: pointer; transition: all 0.12s;
+}
+.m-tile.sel { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+.m-tile.done { opacity: 0.25; pointer-events: none; background: var(--know-soft); border-color: var(--know); }
+.m-tile.err { border-color: var(--unknow); background: var(--unknow-soft); }
+
+/* List & Traps */
+.search-box {
+  width: 100%; padding: 11px 14px; border-radius: 12px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  font-size: 14px; margin-bottom: 10px; outline: none;
+}
+.list-item {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  padding: 12px 14px; margin-bottom: 8px;
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+}
+.li-main { min-width: 0; flex: 1; }
+.li-en { font-size: 15px; font-weight: 800; margin-bottom: 2px; }
+.li-ko { font-size: 13px; color: var(--muted); }
+.li-meta { display: flex; gap: 6px; align-items: center; margin-top: 4px; font-size: 11px; color: var(--muted); }
+.li-check {
+  flex: 0 0 auto; border: 1.5px solid var(--border); background: var(--surface-2);
+  color: var(--muted); padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.li-check.k { background: var(--know-soft); color: var(--know); border-color: var(--know); }
+.li-check.u { background: var(--unknow-soft); color: var(--unknow); border-color: var(--unknow); }
+
+.trap-card {
+  background: var(--surface); border: 1.5px solid var(--hl-p); border-radius: 16px;
+  padding: 14px 16px; margin-bottom: 10px;
+}
+.trap-card h3 { margin: 0 0 8px; font-size: 14px; color: var(--hl-p-txt); }
+.trap-card ul { margin: 0; padding-left: 18px; font-size: 13px; }
+.trap-card li { margin-bottom: 4px; }
+
+.empty-box {
+  text-align: center; padding: 40px 16px; color: var(--muted);
+  background: var(--surface); border-radius: 18px; border: 1px dashed var(--border);
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top-bar">
+    <div class="brand">
+      <span class="brand-badge">CLASSCARD</span>
+      <h1>이디엄 · 콜로케이션</h1>
+    </div>
+    <div class="stats-pill">
+      <span class="k" id="stat-k">알아요 0</span>
+      <span>·</span>
+      <span class="u" id="stat-u">몰라요 0</span>
+    </div>
+  </div>
+
+  <div class="scope-row" id="scope-row">
+    <button class="chip active" data-scope="all">전체 230</button>
+    <button class="chip" data-scope="idiom">이디엄 93</button>
+    <button class="chip" data-scope="colloc">콜로케이션 137</button>
+    <button class="chip unknow-chip" data-scope="unknown">★ 몰라요만 (<span id="cnt-u">0</span>)</button>
+    <button class="chip" data-scope="trapflag">함정·핵심만</button>
+    <select class="chip" id="unit-select">
+      <option value="">단원 선택...</option>
+      <option value="33">U33 The elements</option>
+      <option value="35">U35 Clothes</option>
+      <option value="36">U36 Games & sport</option>
+      <option value="39">U39 Weapons & war</option>
+      <option value="40">U40 Food</option>
+      <option value="33+">U33+ Over to you</option>
+      <option value="40+">U40+ Over to you</option>
+      <option value="52">U52 Success & failure</option>
+      <option value="53">U53 Cause & effect</option>
+      <option value="55">U55 Agreeing & disagreeing</option>
+      <option value="56">U56 Beliefs & opinions</option>
+      <option value="60">U60 Praising & criticising</option>
+    </select>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="memo">암기</button>
+    <button class="tab-btn" data-tab="recall">리콜</button>
+    <button class="tab-btn" data-tab="spell">스펠</button>
+    <button class="tab-btn" data-tab="match">매칭</button>
+    <button class="tab-btn" data-tab="list">단어장</button>
+  </div>
+
+  <div id="view"></div>
+</div>
+
+<script>
+const CARDS = [{"id": "c001", "book": "idiom", "unit": "33", "unitTitle": "The elements", "en": "the salt of the earth", "ko": "아주 선하고 정직한 사람", "flag": "y"}, {"id": "c002", "book": "idiom", "unit": "33", "unitTitle": "The elements", "en": "go to the ends of the earth (to do)", "ko": "무엇이든 다 하다 · 수단을 가리지 않다", "flag": ""}, {"id": "c003", "book": "idiom", "unit": "33", "unitTitle": "The elements", "en": "be run to ground", "ko": "(많이 뒤진 끝에) 발견되다 · 숨은 곳을 찾아내다", "flag": ""}, {"id": "c004", "book": "idiom", "unit": "33", "unitTitle": "The elements", "en": "fall on stony ground", "ko": "(경고·충고가) 무시되다 · 먹히지 않다", "flag": ""}, {"id": "c005", "book": "idiom", "unit": "33", "unitTitle": "The elements", "en": "pluck a number out of the air", "ko": "(숫자를) 아무렇게나 골라 대다", "flag": ""}, {"id": "c006", "book": "idiom", "unit": "33", "unitTitle": "The elements", "en": "blow hot and cold", "ko": "(태도가) 오락가락하다 · 변덕스럽다", "flag": "y"}, {"id": "c007", "book": "idiom", "unit": "33", "unitTitle": "The elements", "en": "get wind of sth", "ko": "(~에 대한) 소문을 듣다 · 숨기려던 정보를 알게 되다", "flag": "y"}, {"id": "c008", "book": "idiom", "unit": "33", "unitTitle": "The elements", "en": "see how / which way the wind is blowing", "ko": "형세를 살피다 · 상황 전개를 보고 판단하다", "flag": ""}, {"id": "c009", "book": "idiom", "unit": "33", "unitTitle": "The elements", "en": "play with fire", "ko": "위험한 짓을 하다", "flag": "y"}, {"id": "c010", "book": "idiom", "unit": "33", "unitTitle": "The elements", "en": "spread like wildfire", "ko": "삽시간에 퍼지다", "flag": "y"}, {"id": "c011", "book": "idiom", "unit": "33", "unitTitle": "The elements", "en": "in the heat of the moment", "ko": "흥분한 김에 · 순간적으로 이성 없이", "flag": "y"}, {"id": "c012", "book": "idiom", "unit": "33", "unitTitle": "The elements", "en": "(there’s) no smoke without fire", "ko": "아니 땐 굴뚝에 연기 나랴 · 소문이면 사실일 것", "flag": "y"}, {"id": "c013", "book": "idiom", "unit": "33", "unitTitle": "The elements", "en": "add fuel to the flames / fire", "ko": "(상황을) 더 악화시키다 · 부채질하다", "flag": ""}, {"id": "c014", "book": "idiom", "unit": "33", "unitTitle": "The elements", "en": "be in deep water", "ko": "곤란한 처지에 빠지다", "flag": "y"}, {"id": "c015", "book": "idiom", "unit": "33", "unitTitle": "The elements", "en": "be out of your depth", "ko": "(실력이) 감당 못 할 상황이다 · 역부족이다", "flag": ""}, {"id": "c016", "book": "idiom", "unit": "33", "unitTitle": "The elements", "en": "jump / throw sb in at the deep end", "ko": "(도움 없이) 곧바로 어려운 일을 시키다", "flag": "y"}, {"id": "c017", "book": "idiom", "unit": "33", "unitTitle": "The elements", "en": "be in hot water", "ko": "(사람들이) 화가 나 있는 상황 · 큰 곤경", "flag": ""}, {"id": "c018", "book": "idiom", "unit": "33", "unitTitle": "The elements", "en": "be between the devil and the deep blue sea", "ko": "진퇴양난이다", "flag": ""}, {"id": "c019", "book": "idiom", "unit": "33", "unitTitle": "The elements", "en": "be a drop in the ocean", "ko": "(필요한 양에 비해) 새발의 피다", "flag": "y"}, {"id": "c020", "book": "idiom", "unit": "35", "unitTitle": "Clothes", "en": "roll up your sleeves", "ko": "소매를 걷어붙이고 일할 준비를 하다", "flag": "y"}, {"id": "c021", "book": "idiom", "unit": "35", "unitTitle": "Clothes", "en": "wear lots of different hats", "ko": "(여러) 역할을 겸하다 · 1인 다역을 하다", "flag": ""}, {"id": "c022", "book": "idiom", "unit": "35", "unitTitle": "Clothes", "en": "have big shoes to fill", "ko": "(훌륭한 전임자의) 자리를 잘 이어가야 하다", "flag": ""}, {"id": "c023", "book": "idiom", "unit": "35", "unitTitle": "Clothes", "en": "at the drop of a hat", "ko": "즉시 · 망설임 없이", "flag": "y"}, {"id": "c024", "book": "idiom", "unit": "35", "unitTitle": "Clothes", "en": "have it in the bag", "ko": "확실히 성공하다 · 이미 이긴 것이나 다름없다", "flag": "y"}, {"id": "c025", "book": "idiom", "unit": "35", "unitTitle": "Clothes", "en": "bore the pants off sb", "ko": "(~을) 지루해 죽게 만들다", "flag": ""}, {"id": "c026", "book": "idiom", "unit": "35", "unitTitle": "Clothes", "en": "wear the trousers", "ko": "(집안·조직에서) 결정권을 쥐고 있다", "flag": ""}, {"id": "c027", "book": "idiom", "unit": "35", "unitTitle": "Clothes", "en": "keep your shirt on", "ko": "진정해 · 화내지 마", "flag": "y"}, {"id": "c028", "book": "idiom", "unit": "35", "unitTitle": "Clothes", "en": "take my hat off to sb", "ko": "(~에게) 경의를 표하다 · 대단하다고 인정하다", "flag": "y"}, {"id": "c029", "book": "idiom", "unit": "35", "unitTitle": "Clothes", "en": "give you the shirt off his back", "ko": "(돕기 위해) 뭐든 아낌없이 주다", "flag": ""}, {"id": "c030", "book": "idiom", "unit": "35", "unitTitle": "Clothes", "en": "be in pocket", "ko": "(돈이) 이익으로 남다 · 본전보다 많이 벌다", "flag": "b"}, {"id": "c031", "book": "idiom", "unit": "35", "unitTitle": "Clothes", "en": "be out of pocket", "ko": "손해를 보다 · 쓴 돈이 더 많다", "flag": "b"}, {"id": "c032", "book": "idiom", "unit": "35", "unitTitle": "Clothes", "en": "pocket sth", "ko": "(~을) 착복하다 · 슬쩍 챙기다", "flag": ""}, {"id": "c033", "book": "idiom", "unit": "35", "unitTitle": "Clothes", "en": "dig deep (into your pockets)", "ko": "(돈을) 크게 쓰다 · 털어 내놓다", "flag": ""}, {"id": "c034", "book": "idiom", "unit": "36", "unitTitle": "Games and sport", "en": "start the ball rolling", "ko": "일을 시작하다 · 물꼬를 트다 (남도 끌어들임)", "flag": "y"}, {"id": "c035", "book": "idiom", "unit": "36", "unitTitle": "Games and sport", "en": "the ball is in your court", "ko": "이제 네 차례다 · 네가 결정할 차례다", "flag": "y"}, {"id": "c036", "book": "idiom", "unit": "36", "unitTitle": "Games and sport", "en": "be on the ball", "ko": "상황 파악이 빠르고 재빨리 대응하다", "flag": ""}, {"id": "c037", "book": "idiom", "unit": "36", "unitTitle": "Games and sport", "en": "off your own bat", "ko": "자발적으로 · 스스로 알아서 (남이 시켜서가 아니라)", "flag": ""}, {"id": "c038", "book": "idiom", "unit": "36", "unitTitle": "Games and sport", "en": "throw sb a curveball", "ko": "(예상 못 한 문제로) 당황하게 만들다", "flag": ""}, {"id": "c039", "book": "idiom", "unit": "36", "unitTitle": "Games and sport", "en": "play ball", "ko": "협조하다", "flag": "p"}, {"id": "c040", "book": "idiom", "unit": "36", "unitTitle": "Games and sport", "en": "a level playing field", "ko": "공정한 조건 · 대등한 경쟁 환경", "flag": "y"}, {"id": "c041", "book": "idiom", "unit": "36", "unitTitle": "Games and sport", "en": "play your cards right", "ko": "요령껏 처신하다 (if you play your cards right ...)", "flag": ""}, {"id": "c042", "book": "idiom", "unit": "36", "unitTitle": "Games and sport", "en": "put / lay your cards on the table", "ko": "속마음을 다 드러내다 · 솔직히 털어놓다", "flag": "y"}, {"id": "c043", "book": "idiom", "unit": "36", "unitTitle": "Games and sport", "en": "pass the buck", "ko": "책임을 남에게 떠넘기다", "flag": "y"}, {"id": "c044", "book": "idiom", "unit": "36", "unitTitle": "Games and sport", "en": "follow suit", "ko": "(남이 한 대로) 따라 하다 · 같은 방식을 따르다", "flag": ""}, {"id": "c045", "book": "idiom", "unit": "36", "unitTitle": "Games and sport", "en": "call sb’s bluff", "ko": "(~의) 허세를 꿰뚫다 · 정말인지 증명해 보라고 하다", "flag": ""}, {"id": "c046", "book": "idiom", "unit": "36", "unitTitle": "Games and sport", "en": "take the plunge", "ko": "(오래 망설인 일을) 결단해 시작하다", "flag": "y"}, {"id": "c047", "book": "idiom", "unit": "36", "unitTitle": "Games and sport", "en": "go back to square one", "ko": "원점으로 돌아가다 (이전 시도가 실패해)", "flag": "y"}, {"id": "c048", "book": "idiom", "unit": "36", "unitTitle": "Games and sport", "en": "be wide of the mark", "ko": "과녁을 빗나가다 · 틀리다", "flag": ""}, {"id": "c049", "book": "idiom", "unit": "36", "unitTitle": "Games and sport", "en": "on the spur of the moment", "ko": "충동적으로 · 즉석에서", "flag": "y"}, {"id": "c050", "book": "idiom", "unit": "36", "unitTitle": "Games and sport", "en": "be on the cards", "ko": "(일어날) 가능성이 있다", "flag": "y"}, {"id": "c051", "book": "idiom", "unit": "36", "unitTitle": "Games and sport", "en": "your best bet", "ko": "가장 좋은 방법 · 최선의 선택", "flag": ""}, {"id": "c052", "book": "idiom", "unit": "36", "unitTitle": "Games and sport", "en": "when the chips are down", "ko": "어려운 고비에 · 정말 힘들 때", "flag": ""}, {"id": "c053", "book": "idiom", "unit": "39", "unitTitle": "Weapons and war", "en": "bite the bullet", "ko": "이를 악물고 해내다 · 정면 돌파하다", "flag": "y"}, {"id": "c054", "book": "idiom", "unit": "39", "unitTitle": "Weapons and war", "en": "jump the gun", "ko": "성급히 행동하다 · 앞서 나가다", "flag": "y"}, {"id": "c055", "book": "idiom", "unit": "39", "unitTitle": "Weapons and war", "en": "stick to your guns", "ko": "자기 신념을 굽히지 않다", "flag": "y"}, {"id": "c056", "book": "idiom", "unit": "39", "unitTitle": "Weapons and war", "en": "look daggers at sb", "ko": "(~을) 칼로 찌르듯 노려보다", "flag": ""}, {"id": "c057", "book": "idiom", "unit": "39", "unitTitle": "Weapons and war", "en": "put the knife in", "ko": "(~에게) 아주 상처 주는 말·행동을 하다", "flag": ""}, {"id": "c058", "book": "idiom", "unit": "39", "unitTitle": "Weapons and war", "en": "twist the knife", "ko": "이미 나쁜 상황을 더 아프게 만들다", "flag": ""}, {"id": "c059", "book": "idiom", "unit": "39", "unitTitle": "Weapons and war", "en": "have a shot at it", "ko": "한번 해 보다 · 시도하다", "flag": ""}, {"id": "c060", "book": "idiom", "unit": "39", "unitTitle": "Weapons and war", "en": "be in the firing line", "ko": "비난의 대상이 되다 · 총구 앞에 서다", "flag": "y"}, {"id": "c061", "book": "idiom", "unit": "39", "unitTitle": "Weapons and war", "en": "call the shots", "ko": "결정권을 쥐고 있다 · 지시하다", "flag": "y"}, {"id": "c062", "book": "idiom", "unit": "39", "unitTitle": "Weapons and war", "en": "be caught in the crossfire", "ko": "(두 편의 다툼에) 끼어 피해를 보다", "flag": ""}, {"id": "c063", "book": "idiom", "unit": "39", "unitTitle": "Weapons and war", "en": "hold fire", "ko": "일단 멈추고 기다리다 · 당장 하지 않다", "flag": ""}, {"id": "c064", "book": "idiom", "unit": "39", "unitTitle": "Weapons and war", "en": "be up in arms (about / over)", "ko": "크게 분노해 들고일어나다", "flag": "y"}, {"id": "c065", "book": "idiom", "unit": "39", "unitTitle": "Weapons and war", "en": "be your own worst enemy", "ko": "제 발등을 찍다 · 자신이 최대의 적", "flag": ""}, {"id": "c066", "book": "idiom", "unit": "39", "unitTitle": "Weapons and war", "en": "fight a losing battle", "ko": "이기기 어려운 싸움을 하다 · 헛수고하다", "flag": "y"}, {"id": "c067", "book": "idiom", "unit": "39", "unitTitle": "Weapons and war", "en": "burn your bridges", "ko": "다리를 불태우다 · 퇴로를 끊다 (되돌아갈 수 없게)", "flag": "y"}, {"id": "c068", "book": "idiom", "unit": "39", "unitTitle": "Weapons and war", "en": "have an axe to grind", "ko": "알리고 싶은 불만·못마땅한 점이 있다", "flag": "p"}, {"id": "c069", "book": "idiom", "unit": "39", "unitTitle": "Weapons and war", "en": "when it comes to the crunch", "ko": "결정적인 순간에 · 막상 일이 닥치면", "flag": "y"}, {"id": "c070", "book": "idiom", "unit": "39", "unitTitle": "Weapons and war", "en": "a chink in sb’s armour", "ko": "(공격에 쓸) 약점 · 갑옷의 틈", "flag": ""}, {"id": "c071", "book": "idiom", "unit": "40", "unitTitle": "Food", "en": "make your mouth water", "ko": "군침이 돌게 하다", "flag": "y"}, {"id": "c072", "book": "idiom", "unit": "40", "unitTitle": "Food", "en": "have a sweet tooth", "ko": "단것을 좋아하다", "flag": "y"}, {"id": "c073", "book": "idiom", "unit": "40", "unitTitle": "Food", "en": "whet your appetite", "ko": "(식욕·흥미를) 돋우다", "flag": "y"}, {"id": "c074", "book": "idiom", "unit": "40", "unitTitle": "Food", "en": "the icing on the cake", "ko": "금상첨화 (좋은 상황을 더 좋게 만드는 것)", "flag": "y"}, {"id": "c075", "book": "idiom", "unit": "40", "unitTitle": "Food", "en": "(you can’t) have your cake and eat it", "ko": "좋은 것 둘 다 가질 수는 없다", "flag": "y"}, {"id": "c076", "book": "idiom", "unit": "40", "unitTitle": "Food", "en": "leave a sour taste in your mouth", "ko": "불쾌한 기억으로 남다", "flag": ""}, {"id": "c077", "book": "idiom", "unit": "40", "unitTitle": "Food", "en": "see sth through to the bitter end", "ko": "(힘들어도) 끝까지 해내다", "flag": ""}, {"id": "c078", "book": "idiom", "unit": "40", "unitTitle": "Food", "en": "have egg on your face", "ko": "(실수로) 망신을 당하다", "flag": "y"}, {"id": "c079", "book": "idiom", "unit": "40", "unitTitle": "Food", "en": "the best / greatest thing since sliced bread", "ko": "정말 굉장한 것 (구어)", "flag": ""}, {"id": "c080", "book": "idiom", "unit": "40", "unitTitle": "Food", "en": "be your bread and butter", "ko": "생계 수단 · 밥벌이", "flag": "y"}, {"id": "c081", "book": "idiom", "unit": "40", "unitTitle": "Food", "en": "bear fruit", "ko": "(노력의) 결실을 맺다", "flag": "y"}, {"id": "c082", "book": "idiom", "unit": "40", "unitTitle": "Food", "en": "be flavour of the month", "ko": "한때 인기 있는 사람·것 · 요즘 대세", "flag": ""}, {"id": "c083", "book": "idiom", "unit": "40", "unitTitle": "Food", "en": "be past / pass your sell-by date", "ko": "한물가다 · 더는 필요 없게 되다", "flag": ""}, {"id": "c084", "book": "idiom", "unit": "33+", "unitTitle": "Over to you (U33)", "en": "not set the world on fire", "ko": "대단한 성과를 못 내다 · 별로 인상적이지 않다", "flag": "y"}, {"id": "c085", "book": "idiom", "unit": "33+", "unitTitle": "Over to you (U33)", "en": "it’s all water under the bridge", "ko": "다 지나간 일이다 · 이미 물 건너간 일", "flag": "y"}, {"id": "c086", "book": "idiom", "unit": "33+", "unitTitle": "Over to you (U33)", "en": "the tide is turning", "ko": "형세가 역전되고 있다", "flag": ""}, {"id": "c087", "book": "idiom", "unit": "33+", "unitTitle": "Over to you (U33)", "en": "go up in smoke", "ko": "(계획이) 물거품이 되다", "flag": "y"}, {"id": "c088", "book": "idiom", "unit": "33+", "unitTitle": "Over to you (U33)", "en": "pour cold water on sth", "ko": "찬물을 끼얹다 · 열의를 꺾다", "flag": "y"}, {"id": "c089", "book": "idiom", "unit": "33+", "unitTitle": "Over to you (U33)", "en": "make waves", "ko": "파문을 일으키다 · 논란을 만들다", "flag": ""}, {"id": "c090", "book": "idiom", "unit": "40+", "unitTitle": "Over to you (U40)", "en": "the apple of sb’s eye", "ko": "금쪽같은 존재", "flag": ""}, {"id": "c091", "book": "idiom", "unit": "40+", "unitTitle": "Over to you (U40)", "en": "chalk and cheese", "ko": "정반대인 두 사람·것", "flag": ""}, {"id": "c092", "book": "idiom", "unit": "40+", "unitTitle": "Over to you (U40)", "en": "in a jam", "ko": "곤경에 빠져", "flag": ""}, {"id": "c093", "book": "idiom", "unit": "40+", "unitTitle": "Over to you (U40)", "en": "not my cup of tea", "ko": "내 취향이 아니다", "flag": "y"}, {"id": "c094", "book": "colloc", "unit": "52", "unitTitle": "Talking about success and failure", "en": "make a breakthrough", "ko": "획기적인 진전을 이루다", "flag": "y"}, {"id": "c095", "book": "colloc", "unit": "52", "unitTitle": "Talking about success and failure", "en": "a remarkable achievement", "ko": "놀라운 성취", "flag": "y"}, {"id": "c096", "book": "colloc", "unit": "52", "unitTitle": "Talking about success and failure", "en": "a dramatic improvement", "ko": "극적인 향상", "flag": "y"}, {"id": "c097", "book": "colloc", "unit": "52", "unitTitle": "Talking about success and failure", "en": "sb’s crowning achievement", "ko": "최고의 업적 · 대표작", "flag": ""}, {"id": "c098", "book": "colloc", "unit": "52", "unitTitle": "Talking about success and failure", "en": "have an excellent grasp of French", "ko": "프랑스어를 완전히 장악하고 있다", "flag": "y"}, {"id": "c099", "book": "colloc", "unit": "52", "unitTitle": "Talking about success and failure", "en": "come in useful", "ko": "쓸모가 있다 · 유용하게 쓰이다", "flag": "y"}, {"id": "c100", "book": "colloc", "unit": "52", "unitTitle": "Talking about success and failure", "en": "take advantage of the opportunities", "ko": "기회를 활용하다", "flag": "y"}, {"id": "c101", "book": "colloc", "unit": "52", "unitTitle": "Talking about success and failure", "en": "pass your exams", "ko": "시험에 합격하다", "flag": ""}, {"id": "c102", "book": "colloc", "unit": "52", "unitTitle": "Talking about success and failure", "en": "sb’s success is guaranteed", "ko": "성공이 보장되어 있다", "flag": ""}, {"id": "c103", "book": "colloc", "unit": "52", "unitTitle": "Talking about success and failure", "en": "make good progress", "ko": "좋은 진전을 보이다", "flag": "y"}, {"id": "c104", "book": "colloc", "unit": "52", "unitTitle": "Talking about success and failure", "en": "gain good marks", "ko": "좋은 점수를 얻다", "flag": ""}, {"id": "c105", "book": "colloc", "unit": "52", "unitTitle": "Talking about success and failure", "en": "a great success", "ko": "대성공", "flag": ""}, {"id": "c106", "book": "colloc", "unit": "52", "unitTitle": "Talking about success and failure", "en": "be highly effective", "ko": "매우 효과적이다", "flag": ""}, {"id": "c107", "book": "colloc", "unit": "52", "unitTitle": "Talking about success and failure", "en": "make useful contributions", "ko": "유용한 기여를 하다", "flag": ""}, {"id": "c108", "book": "colloc", "unit": "52", "unitTitle": "Talking about success and failure", "en": "the ability to explain difficult ideas clearly", "ko": "어려운 개념을 명료하게 설명하는 능력", "flag": ""}, {"id": "c109", "book": "colloc", "unit": "52", "unitTitle": "Talking about success and failure", "en": "effective ways of working", "ko": "효과적인 일하는 방식", "flag": ""}, {"id": "c110", "book": "colloc", "unit": "52", "unitTitle": "Talking about success and failure", "en": "a brilliant success", "ko": "눈부신 성공", "flag": ""}, {"id": "c111", "book": "colloc", "unit": "52", "unitTitle": "Talking about success and failure", "en": "enjoy the fruits of your hard work", "ko": "노력의 결실을 누리다", "flag": "y"}, {"id": "c112", "book": "colloc", "unit": "52", "unitTitle": "Talking about success and failure", "en": "bring out the best in sb", "ko": "(~의) 장점을 끌어내다", "flag": "y"}, {"id": "c113", "book": "colloc", "unit": "52", "unitTitle": "Talking about success and failure", "en": "win the respect of your team-mates", "ko": "동료들의 존경을 얻다", "flag": ""}, {"id": "c114", "book": "colloc", "unit": "52", "unitTitle": "Talking about success and failure", "en": "fail miserably", "ko": "처참하게 실패하다", "flag": "y"}, {"id": "c115", "book": "colloc", "unit": "52", "unitTitle": "Talking about success and failure", "en": "a spectacular failure", "ko": "어마어마한 실패", "flag": "y"}, {"id": "c116", "book": "colloc", "unit": "52", "unitTitle": "Talking about success and failure", "en": "sb’s play flopped", "ko": "(연극이) 흥행에 실패하다", "flag": ""}, {"id": "c117", "book": "colloc", "unit": "52", "unitTitle": "Talking about success and failure", "en": "hopes were dashed", "ko": "희망이 꺾이다 · 기대가 무너지다", "flag": "y"}, {"id": "c118", "book": "colloc", "unit": "52", "unitTitle": "Talking about success and failure", "en": "fail your final exams", "ko": "기말 시험에서 낙제하다", "flag": ""}, {"id": "c119", "book": "colloc", "unit": "52", "unitTitle": "Talking about success and failure", "en": "go badly wrong", "ko": "크게 잘못되다", "flag": "y"}, {"id": "c120", "book": "colloc", "unit": "52", "unitTitle": "Talking about success and failure", "en": "be doomed to failure", "ko": "실패할 운명이다 · 실패가 정해져 있다", "flag": "y"}, {"id": "c121", "book": "colloc", "unit": "52", "unitTitle": "Talking about success and failure", "en": "a dismal failure", "ko": "비참한 실패", "flag": "y"}, {"id": "c122", "book": "colloc", "unit": "52", "unitTitle": "Talking about success and failure", "en": "go out of business", "ko": "폐업하다 · 장사 접다", "flag": "y"}, {"id": "c123", "book": "colloc", "unit": "52", "unitTitle": "Talking about success and failure", "en": "a recipe for disaster", "ko": "재앙을 부르는 일 · 실패가 뻔한 일", "flag": "y"}, {"id": "c124", "book": "colloc", "unit": "52", "unitTitle": "Talking about success and failure", "en": "lose your nerve", "ko": "용기를 잃다 · 겁먹다", "flag": "y"}, {"id": "c125", "book": "colloc", "unit": "52", "unitTitle": "Talking about success and failure", "en": "miss the point", "ko": "요점을 놓치다 · 핵심을 못 알아듣다", "flag": "y"}, {"id": "c126", "book": "colloc", "unit": "53", "unitTitle": "Talking about cause and effect", "en": "cause chaos / havoc / damage", "ko": "(부정적 사건을) 일으키다 · 혼란·피해", "flag": "y"}, {"id": "c127", "book": "colloc", "unit": "53", "unitTitle": "Talking about cause and effect", "en": "cause alarm / concern / anxiety", "ko": "(감정을) 일으키다 · 불안·걱정", "flag": ""}, {"id": "c128", "book": "colloc", "unit": "53", "unitTitle": "Talking about cause and effect", "en": "bring about a revolution / transformation", "ko": "(변화를) 야기하다 · 혁명·대변혁", "flag": "y"}, {"id": "c129", "book": "colloc", "unit": "53", "unitTitle": "Talking about cause and effect", "en": "bring about the downfall / collapse of", "ko": "(몰락·붕괴를) 초래하다", "flag": ""}, {"id": "c130", "book": "colloc", "unit": "53", "unitTitle": "Talking about cause and effect", "en": "create awareness (of)", "ko": "(~에 대한) 인식을 만들어 내다", "flag": "y"}, {"id": "c131", "book": "colloc", "unit": "53", "unitTitle": "Talking about cause and effect", "en": "create problems for", "ko": "(~에) 문제를 일으키다", "flag": ""}, {"id": "c132", "book": "colloc", "unit": "53", "unitTitle": "Talking about cause and effect", "en": "spark off riots / demonstrations", "ko": "(소요·시위를) 촉발하다", "flag": "y"}, {"id": "c133", "book": "colloc", "unit": "53", "unitTitle": "Talking about cause and effect", "en": "spark off rumours", "ko": "소문을 촉발하다", "flag": ""}, {"id": "c134", "book": "colloc", "unit": "53", "unitTitle": "Talking about cause and effect", "en": "attract criticism / interest", "ko": "비판·관심을 끌다", "flag": "y"}, {"id": "c135", "book": "colloc", "unit": "53", "unitTitle": "Talking about cause and effect", "en": "attract support (from)", "ko": "(~의) 지지를 얻다", "flag": ""}, {"id": "c136", "book": "colloc", "unit": "53", "unitTitle": "Talking about cause and effect", "en": "produce the opposite effect", "ko": "반대 효과를 낳다", "flag": "y"}, {"id": "c137", "book": "colloc", "unit": "53", "unitTitle": "Talking about cause and effect", "en": "produce results", "ko": "결과를 내다", "flag": ""}, {"id": "c138", "book": "colloc", "unit": "53", "unitTitle": "Talking about cause and effect", "en": "the immediate cause of", "ko": "직접적(즉각적) 원인", "flag": "b"}, {"id": "c139", "book": "colloc", "unit": "53", "unitTitle": "Talking about cause and effect", "en": "the underlying cause of", "ko": "근본(밑바탕) 원인", "flag": "b"}, {"id": "c140", "book": "colloc", "unit": "53", "unitTitle": "Talking about cause and effect", "en": "reduce / minimise the impact of", "ko": "(영향을) 줄이다 · 최소화하다", "flag": "b"}, {"id": "c141", "book": "colloc", "unit": "53", "unitTitle": "Talking about cause and effect", "en": "strengthen / increase the impact of", "ko": "(영향을) 키우다 · 강화하다", "flag": "b"}, {"id": "c142", "book": "colloc", "unit": "53", "unitTitle": "Talking about cause and effect", "en": "an unexpected / unforeseen outcome", "ko": "예상 밖의 · 미처 못 본 결과", "flag": "b"}, {"id": "c143", "book": "colloc", "unit": "53", "unitTitle": "Talking about cause and effect", "en": "a predictable / inevitable outcome", "ko": "예측 가능한 · 불가피한 결과", "flag": "b"}, {"id": "c144", "book": "colloc", "unit": "53", "unitTitle": "Talking about cause and effect", "en": "the positive / beneficial effects", "ko": "긍정적 · 유익한 효과", "flag": "b"}, {"id": "c145", "book": "colloc", "unit": "53", "unitTitle": "Talking about cause and effect", "en": "the negative / adverse effects", "ko": "부정적 · 역효과", "flag": "b"}, {"id": "c146", "book": "colloc", "unit": "53", "unitTitle": "Talking about cause and effect", "en": "the direct / inevitable result of", "ko": "직접적 · 불가피한 결과", "flag": "b"}, {"id": "c147", "book": "colloc", "unit": "53", "unitTitle": "Talking about cause and effect", "en": "one indirect / unforeseen result of", "ko": "간접적 · 뜻밖의 결과", "flag": "b"}, {"id": "c148", "book": "colloc", "unit": "53", "unitTitle": "Talking about cause and effect", "en": "cause an uproar", "ko": "소란·항의를 일으키다", "flag": "y"}, {"id": "c149", "book": "colloc", "unit": "53", "unitTitle": "Talking about cause and effect", "en": "suffer the consequences", "ko": "결과를 감당하다 · 책임을 지다", "flag": "y"}, {"id": "c150", "book": "colloc", "unit": "53", "unitTitle": "Talking about cause and effect", "en": "have a huge effect on", "ko": "(~에) 막대한 영향을 주다", "flag": "y"}, {"id": "c151", "book": "colloc", "unit": "53", "unitTitle": "Talking about cause and effect", "en": "have a major impact on", "ko": "(~에) 큰 영향을 미치다", "flag": "y"}, {"id": "c152", "book": "colloc", "unit": "53", "unitTitle": "Talking about cause and effect", "en": "make / create a bad impression", "ko": "나쁜 인상을 주다", "flag": "y"}, {"id": "c153", "book": "colloc", "unit": "53", "unitTitle": "Talking about cause and effect", "en": "have a lot of influence on", "ko": "(~에) 큰 영향력을 지니다", "flag": "y"}, {"id": "c154", "book": "colloc", "unit": "53", "unitTitle": "Talking about cause and effect", "en": "cause a sensation", "ko": "센세이션을 일으키다", "flag": "y"}, {"id": "c155", "book": "colloc", "unit": "55", "unitTitle": "Agreeing and disagreeing", "en": "go along with an idea / a view", "ko": "(~에) 따라가다 · 동조하다", "flag": "y"}, {"id": "c156", "book": "colloc", "unit": "55", "unitTitle": "Agreeing and disagreeing", "en": "be in (complete) agreement", "ko": "(완전히) 동의하다", "flag": "y"}, {"id": "c157", "book": "colloc", "unit": "55", "unitTitle": "Agreeing and disagreeing", "en": "tend to agree / disagree", "ko": "대체로 동의·반대하는 편이다", "flag": "y"}, {"id": "c158", "book": "colloc", "unit": "55", "unitTitle": "Agreeing and disagreeing", "en": "share an opinion / a view", "ko": "같은 의견이다", "flag": "y"}, {"id": "c159", "book": "colloc", "unit": "55", "unitTitle": "Agreeing and disagreeing", "en": "appreciate sb’s point of view", "ko": "(~의) 관점을 이해하고 인정하다", "flag": "y"}, {"id": "c160", "book": "colloc", "unit": "55", "unitTitle": "Agreeing and disagreeing", "en": "see sb’s point", "ko": "(~의) 주장을 이해하다", "flag": "y"}, {"id": "c161", "book": "colloc", "unit": "55", "unitTitle": "Agreeing and disagreeing", "en": "enter into an argument", "ko": "논쟁에 끼어들다", "flag": "y"}, {"id": "c162", "book": "colloc", "unit": "55", "unitTitle": "Agreeing and disagreeing", "en": "differences arise / exist", "ko": "의견 차이가 생기다 · 있다", "flag": "y"}, {"id": "c163", "book": "colloc", "unit": "55", "unitTitle": "Agreeing and disagreeing", "en": "come to / reach a compromise", "ko": "타협점을 찾다 · 도달하다", "flag": "y"}, {"id": "c164", "book": "colloc", "unit": "55", "unitTitle": "Agreeing and disagreeing", "en": "settle a dispute / your differences", "ko": "분쟁·의견 차이를 해결하다", "flag": "y"}, {"id": "c165", "book": "colloc", "unit": "55", "unitTitle": "Agreeing and disagreeing", "en": "agree to differ", "ko": "서로 다름을 인정하고 더 다투지 않다", "flag": "y"}, {"id": "c166", "book": "colloc", "unit": "55", "unitTitle": "Agreeing and disagreeing", "en": "agree entirely / wholeheartedly", "ko": "전적으로 · 진심으로 동의하다", "flag": "b"}, {"id": "c167", "book": "colloc", "unit": "55", "unitTitle": "Agreeing and disagreeing", "en": "agree partly / up to a point", "ko": "어느 정도는 동의하다", "flag": "b"}, {"id": "c168", "book": "colloc", "unit": "55", "unitTitle": "Agreeing and disagreeing", "en": "disagree fundamentally / totally / strongly", "ko": "근본적으로 · 완전히 · 강하게 반대하다", "flag": "b"}, {"id": "c169", "book": "colloc", "unit": "55", "unitTitle": "Agreeing and disagreeing", "en": "a head-on clash", "ko": "정면 충돌", "flag": "y"}, {"id": "c170", "book": "colloc", "unit": "55", "unitTitle": "Agreeing and disagreeing", "en": "a bitter dispute", "ko": "격렬한 분쟁", "flag": "y"}, {"id": "c171", "book": "colloc", "unit": "55", "unitTitle": "Agreeing and disagreeing", "en": "a (very) heated argument", "ko": "열띤 · 격한 말다툼", "flag": "y"}, {"id": "c172", "book": "colloc", "unit": "55", "unitTitle": "Agreeing and disagreeing", "en": "a fundamental disagreement over", "ko": "(~에 대한) 근본적 의견 불일치", "flag": "y"}, {"id": "c173", "book": "colloc", "unit": "55", "unitTitle": "Agreeing and disagreeing", "en": "reach a unanimous agreement on", "ko": "만장일치로 합의하다", "flag": "y"}, {"id": "c174", "book": "colloc", "unit": "55", "unitTitle": "Agreeing and disagreeing", "en": "controversy continues to exist / rage over", "ko": "(~에 대한) 논란이 계속되고 있다", "flag": "y"}, {"id": "c175", "book": "colloc", "unit": "55", "unitTitle": "Agreeing and disagreeing", "en": "a conflict of opinion within", "ko": "(~내부의) 의견 충돌", "flag": "y"}, {"id": "c176", "book": "colloc", "unit": "56", "unitTitle": "Talking about beliefs and opinions", "en": "firmly believe that", "ko": "굳게 믿다", "flag": "y"}, {"id": "c177", "book": "colloc", "unit": "56", "unitTitle": "Talking about beliefs and opinions", "en": "share your opinion on the issue of", "ko": "(~문제에) 같은 의견이다", "flag": "y"}, {"id": "c178", "book": "colloc", "unit": "56", "unitTitle": "Talking about beliefs and opinions", "en": "be a great believer in", "ko": "(~을) 굳게 신봉하다 · ~이 좋다고 믿다", "flag": "y"}, {"id": "c179", "book": "colloc", "unit": "56", "unitTitle": "Talking about beliefs and opinions", "en": "contrary to popular belief", "ko": "사람들의 통념과 달리", "flag": "y"}, {"id": "c180", "book": "colloc", "unit": "56", "unitTitle": "Talking about beliefs and opinions", "en": "have reason to believe that", "ko": "(~라고) 믿을 만한 근거가 있다", "flag": "y"}, {"id": "c181", "book": "colloc", "unit": "56", "unitTitle": "Talking about beliefs and opinions", "en": "be poles apart", "ko": "(생각이) 완전히 정반대다", "flag": "y"}, {"id": "c182", "book": "colloc", "unit": "56", "unitTitle": "Talking about beliefs and opinions", "en": "it’s a matter of opinion whether", "ko": "(~인지는) 견해 문제다", "flag": "y"}, {"id": "c183", "book": "colloc", "unit": "56", "unitTitle": "Talking about beliefs and opinions", "en": "have a difference of opinion with", "ko": "(~와) 의견이 다르다", "flag": "y"}, {"id": "c184", "book": "colloc", "unit": "56", "unitTitle": "Talking about beliefs and opinions", "en": "have a sneaking suspicion that", "ko": "은근히 ~라는 의심이 든다 · 슬슬 그런 생각이 든다", "flag": "y"}, {"id": "c185", "book": "colloc", "unit": "56", "unitTitle": "Talking about beliefs and opinions", "en": "make assumptions", "ko": "가정하다 · 단정 짓다", "flag": "y"}, {"id": "c186", "book": "colloc", "unit": "56", "unitTitle": "Talking about beliefs and opinions", "en": "an unshakeable belief in", "ko": "(~에 대한) 흔들리지 않는 믿음", "flag": "y"}, {"id": "c187", "book": "colloc", "unit": "56", "unitTitle": "Talking about beliefs and opinions", "en": "your own set of beliefs", "ko": "자신만의 신념 체계", "flag": "y"}, {"id": "c188", "book": "colloc", "unit": "56", "unitTitle": "Talking about beliefs and opinions", "en": "colour your judgement", "ko": "판단을 흐리다 · 판단에 영향을 주다", "flag": "y"}, {"id": "c189", "book": "colloc", "unit": "56", "unitTitle": "Talking about beliefs and opinions", "en": "lead sb to conclude that", "ko": "(~라고) 결론짓게 만들다", "flag": ""}, {"id": "c190", "book": "colloc", "unit": "56", "unitTitle": "Talking about beliefs and opinions", "en": "base your evidence on", "ko": "근거를 ~에 두다", "flag": ""}, {"id": "c191", "book": "colloc", "unit": "56", "unitTitle": "Talking about beliefs and opinions", "en": "attach too much importance to", "ko": "(~에) 지나치게 큰 비중을 두다", "flag": "y"}, {"id": "c192", "book": "colloc", "unit": "56", "unitTitle": "Talking about beliefs and opinions", "en": "not trust sb’s judgement", "ko": "(~의) 판단을 믿지 않다", "flag": ""}, {"id": "c193", "book": "colloc", "unit": "56", "unitTitle": "Talking about beliefs and opinions", "en": "cast doubt on", "ko": "(~에) 의문을 품게 하다", "flag": "y"}, {"id": "c194", "book": "colloc", "unit": "56", "unitTitle": "Talking about beliefs and opinions", "en": "opinions on the issue are divided", "ko": "그 사안에 의견이 갈려 있다", "flag": "y"}, {"id": "c195", "book": "colloc", "unit": "56", "unitTitle": "Talking about beliefs and opinions", "en": "sb’s considered opinion", "ko": "숙고 끝에 내린 의견", "flag": "y"}, {"id": "c196", "book": "colloc", "unit": "56", "unitTitle": "Talking about beliefs and opinions", "en": "have serious misgivings about", "ko": "(~에) 심한 우려를 품다", "flag": "y"}, {"id": "c197", "book": "colloc", "unit": "56", "unitTitle": "Talking about beliefs and opinions", "en": "have doubts about the accuracy of", "ko": "(~의) 정확성에 의문을 갖다", "flag": ""}, {"id": "c198", "book": "colloc", "unit": "60", "unitTitle": "Praising and criticising", "en": "have nothing but praise for", "ko": "칭찬밖에 할 말이 없다", "flag": "y"}, {"id": "c199", "book": "colloc", "unit": "60", "unitTitle": "Praising and criticising", "en": "offer my congratulations to", "ko": "(~에게) 축하를 전하다", "flag": "y"}, {"id": "c200", "book": "colloc", "unit": "60", "unitTitle": "Praising and criticising", "en": "thunderous applause … was richly deserved", "ko": "우레 같은 박수는 당연한 것이었다", "flag": "y"}, {"id": "c201", "book": "colloc", "unit": "60", "unitTitle": "Praising and criticising", "en": "put on a dazzling production", "ko": "눈부신 공연을 만들어 내다", "flag": ""}, {"id": "c202", "book": "colloc", "unit": "60", "unitTitle": "Praising and criticising", "en": "give an outstanding performance", "ko": "빼어난 연기를 보여 주다", "flag": "y"}, {"id": "c203", "book": "colloc", "unit": "60", "unitTitle": "Praising and criticising", "en": "take (full) credit for its success", "ko": "(성공의) 공을 (전부) 차지하다", "flag": "y"}, {"id": "c204", "book": "colloc", "unit": "60", "unitTitle": "Praising and criticising", "en": "warmly congratulate the director", "ko": "감독에게 따뜻한 축하를 보내다", "flag": ""}, {"id": "c205", "book": "colloc", "unit": "60", "unitTitle": "Praising and criticising", "en": "receive critical acclaim", "ko": "평론가의 찬사를 받다", "flag": "y"}, {"id": "c206", "book": "colloc", "unit": "60", "unitTitle": "Praising and criticising", "en": "deserve all the rave reviews", "ko": "열광적 호평을 받을 만하다", "flag": "y"}, {"id": "c207", "book": "colloc", "unit": "60", "unitTitle": "Praising and criticising", "en": "give credit to the wardrobe department", "ko": "(~에게) 공을 돌리다", "flag": "y"}, {"id": "c208", "book": "colloc", "unit": "60", "unitTitle": "Praising and criticising", "en": "win a lot of praise for", "ko": "(~로) 많은 칭찬을 받다", "flag": "y"}, {"id": "c209", "book": "colloc", "unit": "60", "unitTitle": "Praising and criticising", "en": "receive a standing ovation", "ko": "기립 박수를 받다", "flag": "y"}, {"id": "c210", "book": "colloc", "unit": "60", "unitTitle": "Praising and criticising", "en": "think the world of sb", "ko": "(~을) 세상 둘도 없이 아끼다", "flag": "y"}, {"id": "c211", "book": "colloc", "unit": "60", "unitTitle": "Praising and criticising", "en": "sing sb’s praises", "ko": "(~을) 칭송하다 · 자랑을 늘어놓다", "flag": "y"}, {"id": "c212", "book": "colloc", "unit": "60", "unitTitle": "Praising and criticising", "en": "speak well / highly of", "ko": "(~을) 좋게 말하다 · 높이 평가하다", "flag": "y"}, {"id": "c213", "book": "colloc", "unit": "60", "unitTitle": "Praising and criticising", "en": "warmly / heartily approve of", "ko": "(~을) 진심으로 지지하다", "flag": ""}, {"id": "c214", "book": "colloc", "unit": "60", "unitTitle": "Praising and criticising", "en": "give your blessing to", "ko": "(~을) 허락하다 · 축복하다", "flag": "y"}, {"id": "c215", "book": "colloc", "unit": "60", "unitTitle": "Praising and criticising", "en": "give a big clap / a round of applause", "ko": "박수갈채를 보내다", "flag": "y"}, {"id": "c216", "book": "colloc", "unit": "60", "unitTitle": "Praising and criticising", "en": "deserve a pat on the back", "ko": "칭찬받을 만하다 · 등을 두드려 줄 만하다", "flag": "y"}, {"id": "c217", "book": "colloc", "unit": "60", "unitTitle": "Praising and criticising", "en": "come in for criticism", "ko": "비난의 대상이 되다", "flag": "y"}, {"id": "c218", "book": "colloc", "unit": "60", "unitTitle": "Praising and criticising", "en": "respond to criticism", "ko": "비난에 대응하다", "flag": ""}, {"id": "c219", "book": "colloc", "unit": "60", "unitTitle": "Praising and criticising", "en": "counter the criticism", "ko": "비난에 반박하다", "flag": "y"}, {"id": "c220", "book": "colloc", "unit": "60", "unitTitle": "Praising and criticising", "en": "dismiss the criticism", "ko": "비난을 일축하다 · 무시하다", "flag": "y"}, {"id": "c221", "book": "colloc", "unit": "60", "unitTitle": "Praising and criticising", "en": "show / express your disapproval", "ko": "못마땅함을 드러내다", "flag": ""}, {"id": "c222", "book": "colloc", "unit": "60", "unitTitle": "Praising and criticising", "en": "a look / a frown of disapproval", "ko": "못마땅한 눈빛 / 찡그린 얼굴", "flag": ""}, {"id": "c223", "book": "colloc", "unit": "60", "unitTitle": "Praising and criticising", "en": "harsh / constant / constructive criticism", "ko": "혹독한 · 끊임없는 · 건설적 비판", "flag": "y"}, {"id": "c224", "book": "colloc", "unit": "60", "unitTitle": "Praising and criticising", "en": "be sharply / highly critical of", "ko": "(~에) 매우 비판적이다", "flag": "y"}, {"id": "c225", "book": "colloc", "unit": "60", "unitTitle": "Praising and criticising", "en": "roundly / fiercely / bitterly criticise", "ko": "철저히 · 맹렬히 · 신랄하게 비판하다", "flag": "y"}, {"id": "c226", "book": "colloc", "unit": "60", "unitTitle": "Praising and criticising", "en": "an outspoken critic", "ko": "거침없이 말하는 비평가", "flag": ""}, {"id": "c227", "book": "colloc", "unit": "60", "unitTitle": "Praising and criticising", "en": "strongly / thoroughly disapprove of", "ko": "강하게 못마땅해하다", "flag": ""}, {"id": "c228", "book": "colloc", "unit": "60", "unitTitle": "Praising and criticising", "en": "severely condemn", "ko": "엄중히 규탄하다", "flag": "y"}, {"id": "c229", "book": "colloc", "unit": "60", "unitTitle": "Praising and criticising", "en": "universal / wholesale condemnation", "ko": "만장일치 · 전면적인 규탄", "flag": "y"}, {"id": "c230", "book": "colloc", "unit": "60", "unitTitle": "Praising and criticising", "en": "strenuously object to", "ko": "강력히 반대하다", "flag": "y"}];
+const TRAPS = [{"book": "idiom", "unit": "33", "unitTitle": "The elements", "traps": ["play with fire 는 <span class=\"hl-p\">진행형으로 주로</span> 쓴다 — He’s playing with fire.", "deep water / deep end / out of your depth 는 모두 <span class=\"hl-b\">물의 깊이 = 곤경</span>."]}, {"book": "idiom", "unit": "35", "unitTitle": "Clothes", "traps": ["<span class=\"hl-p\">bored the trousers</span> off × → bored the <span class=\"hl-y\">pants</span> off", "roll up your <span class=\"hl-p\">shirt</span> × → roll up your <span class=\"hl-y\">sleeves</span>", "<span class=\"hl-p\">outside the pocket</span> × → <span class=\"hl-y\">out of pocket</span>", "big shoes to <span class=\"hl-p\">walk in</span> × → big shoes to <span class=\"hl-y\">fill</span>", "take my <span class=\"hl-p\">cap</span> off × → take my <span class=\"hl-y\">hat</span> off"]}, {"book": "idiom", "unit": "36", "unitTitle": "Games and sport", "traps": ["play ball 은 주로 <span class=\"hl-p\">부정문</span>에서 — They won’t play ball.", "spur = 말을 빨리 가게 하는 <span class=\"hl-b\">박차</span>, chips = 도박용 <span class=\"hl-b\">칩</span> (말 그대로의 뜻이 남아 있다)."]}, {"book": "idiom", "unit": "39", "unitTitle": "Weapons and war", "traps": ["have an axe to grind 는 <span class=\"hl-p\">주로 비판적인</span> 어조 — “속셈이 있다”로 읽힌다.", "twist the knife 는 put the knife in <span class=\"hl-b\">뒤에</span> 한 번 더 — 이미 준 상처를 더 찌른다."]}, {"book": "idiom", "unit": "40", "unitTitle": "Food", "traps": ["to the <span class=\"hl-y\">bitter</span> end — <span class=\"hl-p\">sour end ×</span> · <span class=\"hl-p\">sweet end ×</span>", "<span class=\"hl-y\">whetted</span> my appetite — <span class=\"hl-p\">watered / wetted ×</span>", "<span class=\"hl-y\">bear fruit</span> — <span class=\"hl-p\">bear food ×</span>", "<span class=\"hl-y\">flavour</span> of the month — <span class=\"hl-p\">bargain / taste ×</span>", "<span class=\"hl-y\">sell-by date</span> — <span class=\"hl-p\">sell-by day / time ×</span>", "<span class=\"hl-y\">icing</span> on the cake — <span class=\"hl-p\">biscuit / sugar ×</span>", "sweet <span class=\"hl-y\">tooth</span> — <span class=\"hl-p\">mouth / tongue ×</span>", "make your <span class=\"hl-y\">mouth</span> water — <span class=\"hl-p\">eyes / nose ×</span>"]}, {"book": "colloc", "unit": "52", "unitTitle": "Talking about success and failure", "traps": ["a dismal <span class=\"hl-p\">fail</span> × → a dismal <span class=\"hl-y\">failure</span>", "<span class=\"hl-p\">passed</span> the point × → <span class=\"hl-y\">missed</span> the point", "failed <span class=\"hl-p\">sadly</span> × → failed <span class=\"hl-y\">miserably</span>", "<span class=\"hl-p\">bring off</span> the best × → <span class=\"hl-y\">bring out</span> the best", "lost my <span class=\"hl-p\">courage</span> × → lost my <span class=\"hl-y\">nerve</span>", "hopes were <span class=\"hl-p\">smashed</span> × → hopes were <span class=\"hl-y\">dashed</span>"]}, {"book": "colloc", "unit": "53", "unitTitle": "Talking about cause and effect", "traps": ["<span class=\"hl-p\">affect</span> = ~에 영향을 주다 (동사) — Her death <span class=\"hl-y\">affected</span> everyone deeply.", "<span class=\"hl-p\">effect</span> = 이루다·일으키다 (동사) — We are trying to <span class=\"hl-y\">effect</span> a change.", "<span class=\"hl-p\">effect</span> = 결과·효과 (명사) — It had an <span class=\"hl-y\">effect</span> on his health.", "<span class=\"hl-b\">have an effect on</span> · <span class=\"hl-b\">have an impact on</span> — 전치사는 <span class=\"hl-y\">on</span>."]}, {"book": "colloc", "unit": "55", "unitTitle": "Agreeing and disagreeing", "traps": ["동의 정도: <span class=\"hl-b\">entirely</span> > <span class=\"hl-b\">up to a point</span> — “I agree <span class=\"hl-y\">up to a point</span>, but ...”", "disagree 뒤에는 <span class=\"hl-y\">with</span> 사람 · <span class=\"hl-y\">over/about</span> 사안.", "<span class=\"hl-p\">disagreement</span> 는 가산 — a disagreement, differences of opinion."]}, {"book": "colloc", "unit": "56", "unitTitle": "Talking about beliefs and opinions", "traps": ["I <span class=\"hl-y\">hope</span> you’ll come. — <span class=\"hl-p\">wish ×</span> (hope + 주어 + will)", "give up <span class=\"hl-y\">hope</span> of — <span class=\"hl-p\">the hope ×</span>", "<span class=\"hl-y\">think hard</span> about — <span class=\"hl-p\">consider hard ×</span> (consider this problem carefully)", "<span class=\"hl-y\">leave</span> me alone — <span class=\"hl-p\">let ×</span>", "hold the <span class=\"hl-y\">view / opinion</span> that — <span class=\"hl-p\">meaning ×</span>", "<span class=\"hl-y\">strong</span> opinions — <span class=\"hl-p\">heavy / big ×</span>"]}, {"book": "colloc", "unit": "60", "unitTitle": "Praising and criticising", "traps": ["<span class=\"hl-y\">roundly</span> criticise = 철저히 — <span class=\"hl-p\">slightly ×</span>", "<span class=\"hl-y\">nothing but</span> praise = 오직 칭찬 — <span class=\"hl-p\">do not approve ×</span>", "<span class=\"hl-y\">counter</span> the criticism = 받아치다 — <span class=\"hl-p\">just accept ×</span>", "give your <span class=\"hl-y\">blessing</span> = 찬성 — <span class=\"hl-p\">be against ×</span>", "<span class=\"hl-y\">constructive</span> criticism = 좋은 의도 — ✓ True"]}];
+
+const PREFIX = 'cc_v1_';
+function getStatus(id) { return localStorage.getItem(PREFIX + id) || ''; } // 'k' | 'u' | ''
+function setStatus(id, val) {
+  if (!val) localStorage.removeItem(PREFIX + id);
+  else localStorage.setItem(PREFIX + id, val);
+  updateStats();
+}
+
+let state = {
+  scope: sessionStorage.getItem('cc_scope') || 'all',
+  unit: sessionStorage.getItem('cc_unit') || '',
+  tab: sessionStorage.getItem('cc_tab') || 'memo',
+  koFirst: sessionStorage.getItem('cc_koFirst') === '1',
+  shuffled: false,
+  deck: [],
+  idx: 0,
+  flipped: false,
+  // quiz
+  qDeck: [], qIdx: 0, qScore: 0, qAnswered: false,
+  // spell
+  sDeck: [], sIdx: 0, sHint: 0, sDone: false,
+  // match
+  mPairs: [], mLeft: [], mRight: [], mSelL: null, mSelR: null, mDone: new Set(), mStart: 0, mTimer: null, mCombo: 0
+};
+
+function filteredCards() {
+  let list = CARDS;
+  if (state.unit) {
+    list = list.filter(c => c.unit === state.unit);
+  } else if (state.scope === 'idiom') {
+    list = list.filter(c => c.book === 'idiom');
+  } else if (state.scope === 'colloc') {
+    list = list.filter(c => c.book === 'colloc');
+  } else if (state.scope === 'unknown') {
+    list = list.filter(c => getStatus(c.id) === 'u');
+  } else if (state.scope === 'trapflag') {
+    list = list.filter(c => c.flag === 'y' || c.flag === 'p');
+  }
+  return list;
+}
+
+function shuffleArr(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function updateStats() {
+  let k = 0, u = 0;
+  for (const c of CARDS) {
+    const s = getStatus(c.id);
+    if (s === 'k') k++;
+    else if (s === 'u') u++;
+  }
+  document.getElementById('stat-k').textContent = `알아요 ${k}`;
+  document.getElementById('stat-u').textContent = `몰라요 ${u}`;
+  document.getElementById('cnt-u').textContent = u;
+}
+
+function flagBadge(flag) {
+  if (flag === 'y') return '<span class="hl-y">핵심</span>';
+  if (flag === 'b') return '<span class="hl-b">비교</span>';
+  if (flag === 'p') return '<span class="hl-p">함정</span>';
+  return '';
+}
+
+function speak(text, e) {
+  if (e) e.stopPropagation();
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const clean = text.replace(/\bsb\b/g, 'someone').replace(/\bsth\b/g, 'something').replace(/[()]/g, '');
+  const u = new SpeechSynthesisUtterance(clean);
+  u.lang = 'en-US';
+  u.rate = 0.95;
+  window.speechSynthesis.speak(u);
+}
+
+function rebuildDeck() {
+  let list = filteredCards();
+  if (state.shuffled) list = shuffleArr(list);
+  state.deck = list;
+  state.idx = 0;
+  state.flipped = false;
+}
+
+function render() {
+  updateStats();
+  if (state.mTimer) { clearInterval(state.mTimer); state.mTimer = null; }
+  const view = document.getElementById('view');
+  if (state.tab === 'memo') renderMemo(view);
+  else if (state.tab === 'recall') renderRecall(view);
+  else if (state.tab === 'spell') renderSpell(view);
+  else if (state.tab === 'match') renderMatch(view);
+  else renderList(view);
+}
+
+// 1. MEMO
+function renderMemo(view) {
+  if (!state.deck.length) rebuildDeck();
+  const list = state.deck;
+  if (!list.length) {
+    view.innerHTML = `<div class="empty-box">선택한 범위에 카드가 없어요.<br><br><button class="mini-btn" onclick="setScope('all')">전체 보기로 돌아가기</button></div>`;
+    return;
+  }
+  if (state.idx >= list.length) state.idx = 0;
+  const c = list[state.idx];
+  const pct = Math.round(((state.idx + 1) / list.length) * 100);
+  const front = state.koFirst ? c.ko : c.en;
+  const back = state.koFirst ? c.en : c.ko;
+  const st = getStatus(c.id);
+
+  view.innerHTML = `
+    <div class="prog-wrap">
+      <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
+      <div class="prog-txt">${state.idx + 1} / ${list.length}</div>
+    </div>
+    <div class="ctrl-row">
+      <div style="display:flex;gap:6px;">
+        <button class="mini-btn ${state.koFirst ? 'on' : ''}" id="btn-kofirst">${state.koFirst ? '뜻 → 영어' : '영어 → 뜻'}</button>
+        <button class="mini-btn ${state.shuffled ? 'on' : ''}" id="btn-shuf">섞기</button>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="mini-btn" id="btn-prev">◀ 이전</button>
+        <button class="mini-btn" id="btn-next">다음 ▶</button>
+      </div>
+    </div>
+    <div class="card-stage">
+      <div class="flashcard ${state.flipped ? 'flipped' : ''}" id="fc">
+        <div class="fc-top">
+          <span class="unit-tag">U${c.unit} · ${c.unitTitle}</span>
+          <div class="fc-actions-top">
+            ${flagBadge(c.flag)}
+            ${st === 'k' ? '<span class="hl-b">알아요</span>' : st === 'u' ? '<span class="hl-p">몰라요</span>' : ''}
+            <button class="speak-btn" id="btn-spk" title="발음 듣기">🔊</button>
+          </div>
+        </div>
+        <div class="fc-body">
+          <div class="fc-front">${front}</div>
+          <div class="fc-divider"></div>
+          <div class="fc-back">${back}</div>
+        </div>
+        <div class="fc-hint-tap">카드를 탭하면 뜻이 보여요</div>
+      </div>
+    </div>
+    <div class="judge-row">
+      <button class="judge-btn btn-unknow" id="btn-u">✕ 몰라요</button>
+      <button class="judge-btn btn-know" id="btn-k">✓ 알아요</button>
+    </div>
+  `;
+
+  document.getElementById('fc').onclick = () => {
+    state.flipped = !state.flipped;
+    document.getElementById('fc').classList.toggle('flipped', state.flipped);
+  };
+  document.getElementById('btn-spk').onclick = (e) => speak(c.en, e);
+  document.getElementById('btn-kofirst').onclick = () => {
+    state.koFirst = !state.koFirst;
+    sessionStorage.setItem('cc_koFirst', state.koFirst ? '1' : '0');
+    state.flipped = false;
+    renderMemo(view);
+  };
+  document.getElementById('btn-shuf').onclick = () => {
+    state.shuffled = !state.shuffled;
+    rebuildDeck();
+    renderMemo(view);
+  };
+  document.getElementById('btn-prev').onclick = () => {
+    state.idx = (state.idx - 1 + list.length) % list.length;
+    state.flipped = false;
+    renderMemo(view);
+  };
+  document.getElementById('btn-next').onclick = () => {
+    state.idx = (state.idx + 1) % list.length;
+    state.flipped = false;
+    renderMemo(view);
+  };
+  document.getElementById('btn-u').onclick = () => {
+    setStatus(c.id, 'u');
+    state.idx = (state.idx + 1) % list.length;
+    state.flipped = false;
+    renderMemo(view);
+  };
+  document.getElementById('btn-k').onclick = () => {
+    setStatus(c.id, 'k');
+    if (state.scope === 'unknown') {
+      rebuildDeck();
+    } else {
+      state.idx = (state.idx + 1) % list.length;
+    }
+    state.flipped = false;
+    renderMemo(view);
+  };
+}
+
+// 2. RECALL (4지선다)
+function startRecall() {
+  const pool = filteredCards();
+  state.qDeck = shuffleArr(pool).slice(0, Math.min(15, pool.length));
+  state.qIdx = 0;
+  state.qScore = 0;
+  state.qAnswered = false;
+}
+
+function renderRecall(view) {
+  if (!state.qDeck.length) startRecall();
+  if (!state.qDeck.length) {
+    view.innerHTML = `<div class="empty-box">출제할 카드가 없어요.</div>`;
+    return;
+  }
+  if (state.qIdx >= state.qDeck.length) {
+    view.innerHTML = `
+      <div class="quiz-box" style="text-align:center;">
+        <h2 style="margin:6px 0;">리콜 테스트 완료!</h2>
+        <p style="font-size:28px;font-weight:900;color:var(--primary);margin:12px 0;">${state.qScore} / ${state.qDeck.length}</p>
+        <p style="color:var(--muted);font-size:14px;">틀린 표현은 자동으로 '★ 몰라요만'에 담아뒀어요.</p>
+        <button class="primary-btn" style="width:100%;margin-top:10px;" id="btn-retry">새 문제로 다시 풀기</button>
+      </div>
+    `;
+    document.getElementById('btn-retry').onclick = () => { startRecall(); renderRecall(view); };
+    return;
+  }
+
+  const c = state.qDeck[state.qIdx];
+  const others = shuffleArr(CARDS.filter(x => x.id !== c.id)).slice(0, 3);
+  const opts = shuffleArr([c, ...others]);
+  const pct = Math.round(((state.qIdx + 1) / state.qDeck.length) * 100);
+
+  view.innerHTML = `
+    <div class="prog-wrap">
+      <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
+      <div class="prog-txt">${state.qIdx + 1} / ${state.qDeck.length}</div>
+    </div>
+    <div class="quiz-box">
+      <div class="fc-top">
+        <span class="unit-tag">U${c.unit} · ${c.unitTitle}</span>
+        <button class="speak-btn" id="q-spk">🔊</button>
+      </div>
+      <div class="quiz-q">${state.koFirst ? c.ko : c.en}</div>
+      <div class="opts">
+        ${opts.map(o => `<button class="opt-btn" data-id="${o.id}">${state.koFirst ? o.en : o.ko}</button>`).join('')}
+      </div>
+    </div>
+  `;
+  document.getElementById('q-spk').onclick = (e) => speak(c.en, e);
+  state.qAnswered = false;
+  view.querySelectorAll('.opt-btn').forEach(btn => {
+    btn.onclick = () => {
+      if (state.qAnswered) return;
+      state.qAnswered = true;
+      const picked = btn.dataset.id;
+      if (picked === c.id) {
+        btn.classList.add('correct');
+        state.qScore++;
+        setStatus(c.id, 'k');
+      } else {
+        btn.classList.add('wrong');
+        setStatus(c.id, 'u');
+        view.querySelector(`.opt-btn[data-id="${c.id}"]`).classList.add('correct');
+      }
+      setTimeout(() => {
+        state.qIdx++;
+        renderRecall(view);
+      }, 850);
+    };
+  });
+}
+
+// 3. SPELL (직접 쓰기)
+function startSpell() {
+  const pool = filteredCards();
+  state.sDeck = shuffleArr(pool);
+  state.sIdx = 0;
+  state.sHint = 0;
+  state.sDone = false;
+}
+
+function normSpell(s) {
+  return s.toLowerCase()
+    .replace(/[\u2018\u2019']/g, '')
+    .replace(/\([^)]*\)/g, '')
+    .replace(/[^a-z0-9\s/]/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+}
+
+function acceptedAnswers(en) {
+  // 예: "put / lay your cards on the table", "(there's) no smoke without fire", "sb"
+  const raw = en.replace(/[\u2018\u2019']/g, "'");
+  const variants = new Set();
+  const baseNoParen = normSpell(raw);
+  variants.add(baseNoParen);
+  variants.add(normSpell(raw.replace(/[()]/g, '')));
+  // 슬래시 변형 간단 지원
+  if (raw.includes('/')) {
+    const parts = raw.split('/').map(p => p.trim());
+    if (parts.length === 2) {
+      const w0 = parts[0].split(/\s+/);
+      const w1 = parts[1].split(/\s+/);
+      if (w0.length === 1 && w1.length >= 1) {
+        variants.add(normSpell(parts[0] + ' ' + w1.slice(1).join(' ')));
+        variants.add(normSpell(parts[1]));
+      }
+    }
+  }
+  return [...variants].filter(Boolean);
+}
+
+function makeMask(en, level) {
+  return en.split(' ').map(w => {
+    if (level === 0) return '_'.repeat(Math.max(2, w.replace(/[^a-zA-Z]/g,'').length));
+    return w[0] + '_'.repeat(Math.max(1, w.length - 1));
+  }).join('  ');
+}
+
+function renderSpell(view) {
+  if (!state.sDeck.length) startSpell();
+  if (!state.sDeck.length) {
+    view.innerHTML = `<div class="empty-box">출제할 카드가 없어요.</div>`;
+    return;
+  }
+  if (state.sIdx >= state.sDeck.length) state.sIdx = 0;
+  const c = state.sDeck[state.sIdx];
+
+  view.innerHTML = `
+    <div class="prog-wrap">
+      <div class="prog-bar"><div class="prog-fill" style="width:${Math.round(((state.sIdx+1)/state.sDeck.length)*100)}%"></div></div>
+      <div class="prog-txt">${state.sIdx + 1} / ${state.sDeck.length}</div>
+    </div>
+    <div class="quiz-box">
+      <div class="fc-top">
+        <span class="unit-tag">U${c.unit} · ${c.unitTitle}</span>
+        ${flagBadge(c.flag)}
+      </div>
+      <div class="quiz-q" style="font-size:20px;">${c.ko}</div>
+      <div style="text-align:center;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--muted);margin-bottom:12px;" id="s-mask">
+        ${state.sHint > 0 ? makeMask(c.en, state.sHint - 1) : '뜻에 맞는 영어 표현을 입력하세요'}
+      </div>
+      <input class="spell-input" id="s-in" placeholder="영어로 입력..." autocomplete="off" autocapitalize="none" spellcheck="false">
+      <div class="spell-feedback" id="s-fb"></div>
+      <div class="spell-actions">
+        <button class="mini-btn" id="s-hint">힌트 보기</button>
+        <button class="mini-btn" id="s-giveup">정답 보기</button>
+      </div>
+      <button class="primary-btn" style="width:100%;margin-top:8px;" id="s-submit">확인</button>
+    </div>
+  `;
+
+  const inp = document.getElementById('s-in');
+  const fb = document.getElementById('s-fb');
+  inp.focus();
+
+  function check() {
+    const val = normSpell(inp.value);
+    if (!val) return;
+    const ans = acceptedAnswers(c.en);
+    if (ans.includes(val) || val === normSpell(c.en)) {
+      fb.style.color = 'var(--know)';
+      fb.textContent = `정답! (${c.en})`;
+      setStatus(c.id, 'k');
+      speak(c.en);
+      setTimeout(() => {
+        state.sIdx = (state.sIdx + 1) % state.sDeck.length;
+        state.sHint = 0;
+        renderSpell(view);
+      }, 900);
+    } else {
+      fb.style.color = 'var(--unknow)';
+      fb.textContent = '아쉬워요! 다시 쓰거나 힌트를 눌러보세요.';
+      setStatus(c.id, 'u');
+    }
+  }
+
+  document.getElementById('s-submit').onclick = check;
+  inp.onkeydown = (e) => { if (e.key === 'Enter') check(); };
+  document.getElementById('s-hint').onclick = () => {
+    state.sHint = Math.min(2, state.sHint + 1);
+    document.getElementById('s-mask').textContent = makeMask(c.en, state.sHint - 1);
+    inp.focus();
+  };
+  document.getElementById('s-giveup').onclick = () => {
+    fb.style.color = 'var(--primary)';
+    fb.textContent = `정답: ${c.en}`;
+    setStatus(c.id, 'u');
+    setTimeout(() => {
+      state.sIdx = (state.sIdx + 1) % state.sDeck.length;
+      state.sHint = 0;
+      renderSpell(view);
+    }, 1500);
+  };
+}
+
+// 4. MATCH (짝 맞추기)
+function startMatch() {
+  const pool = filteredCards();
+  const pairs = shuffleArr(pool).slice(0, Math.min(5, pool.length));
+  state.mPairs = pairs;
+  state.mLeft = shuffleArr(pairs);
+  state.mRight = shuffleArr(pairs);
+  state.mSelL = null;
+  state.mSelR = null;
+  state.mDone = new Set();
+  state.mStart = Date.now();
+  state.mCombo = 0;
+}
+
+function renderMatch(view) {
+  if (!state.mPairs.length) startMatch();
+  if (!state.mPairs.length) {
+    view.innerHTML = `<div class="empty-box">매칭할 카드가 없어요.</div>`;
+    return;
+  }
+
+  const best = localStorage.getItem(PREFIX + 'best_match');
+  view.innerHTML = `
+    <div class="match-head">
+      <span>⏱ <span id="m-time">0.0</span>초</span>
+      <span>🔥 콤보 <span id="m-combo">${state.mCombo}</span></span>
+      <span>🏆 최고 ${best ? best + '초' : '-'}</span>
+    </div>
+    <div class="match-grid">
+      <div class="match-col" id="m-col-l">
+        ${state.mLeft.map(c => `<div class="m-tile" data-side="l" data-id="${c.id}">${c.en}</div>`).join('')}
+      </div>
+      <div class="match-col" id="m-col-r">
+        ${state.mRight.map(c => `<div class="m-tile" data-side="r" data-id="${c.id}">${c.ko}</div>`).join('')}
+      </div>
+    </div>
+    <button class="mini-btn" style="width:100%;margin-top:12px;" id="m-reset">새 판 시작</button>
+  `;
+
+  state.mTimer = setInterval(() => {
+    const el = document.getElementById('m-time');
+    if (el) el.textContent = ((Date.now() - state.mStart) / 1000).toFixed(1);
+  }, 100);
+
+  document.getElementById('m-reset').onclick = () => { startMatch(); renderMatch(view); };
+
+  view.querySelectorAll('.m-tile').forEach(tile => {
+    tile.onclick = () => {
+      const side = tile.dataset.side;
+      const id = tile.dataset.id;
+      if (state.mDone.has(id)) return;
+
+      if (side === 'l') {
+        view.querySelectorAll('.m-tile[data-side="l"]').forEach(t => t.classList.remove('sel'));
+        tile.classList.add('sel');
+        state.mSelL = id;
+      } else {
+        view.querySelectorAll('.m-tile[data-side="r"]').forEach(t => t.classList.remove('sel'));
+        tile.classList.add('sel');
+        state.mSelR = id;
+      }
+
+      if (state.mSelL && state.mSelR) {
+        const lEl = view.querySelector(`.m-tile[data-side="l"][data-id="${state.mSelL}"]`);
+        const rEl = view.querySelector(`.m-tile[data-side="r"][data-id="${state.mSelR}"]`);
+        if (state.mSelL === state.mSelR) {
+          state.mDone.add(state.mSelL);
+          lEl.classList.remove('sel'); rEl.classList.remove('sel');
+          lEl.classList.add('done'); rEl.classList.add('done');
+          state.mCombo++;
+          document.getElementById('m-combo').textContent = state.mCombo;
+          if (state.mDone.size === state.mPairs.length) {
+            clearInterval(state.mTimer);
+            const sec = ((Date.now() - state.mStart) / 1000).toFixed(1);
+            if (!best || parseFloat(sec) < parseFloat(best)) {
+              localStorage.setItem(PREFIX + 'best_match', sec);
+            }
+            setTimeout(() => { startMatch(); renderMatch(view); }, 700);
+          }
+        } else {
+          state.mCombo = 0;
+          document.getElementById('m-combo').textContent = 0;
+          lEl.classList.add('err'); rEl.classList.add('err');
+          setTimeout(() => {
+            lEl.classList.remove('sel', 'err');
+            rEl.classList.remove('sel', 'err');
+          }, 350);
+        }
+        state.mSelL = null;
+        state.mSelR = null;
+      }
+    };
+  });
+}
+
+// 5. LIST & TRAPS
+function renderList(view) {
+  const q = (sessionStorage.getItem('cc_q') || '').toLowerCase();
+  const base = filteredCards();
+  const shown = q ? base.filter(c => c.en.toLowerCase().includes(q) || c.ko.toLowerCase().includes(q)) : base;
+  const showTraps = sessionStorage.getItem('cc_show_traps') === '1';
+
+  view.innerHTML = `
+    <div style="display:flex;gap:8px;margin-bottom:10px;">
+      <input class="search-box" style="margin:0;flex:1;" id="l-search" placeholder="영어 또는 한국어 뜻 검색..." value="${q}">
+      <button class="mini-btn ${showTraps ? 'on' : ''}" id="l-trap-btn">오답 함정 모아보기</button>
+    </div>
+    <div id="l-body"></div>
+  `;
+
+  const body = document.getElementById('l-body');
+  if (showTraps) {
+    body.innerHTML = TRAPS.map(t => `
+      <div class="trap-card">
+        <h3>⚠ Unit ${t.unit} · ${t.unitTitle}</h3>
+        <ul>${t.traps.map(x => `<li>${x}</li>`).join('')}</ul>
+      </div>
+    `).join('');
+  } else {
+    body.innerHTML = shown.map(c => {
+      const st = getStatus(c.id);
+      return `
+        <div class="list-item">
+          <div class="li-main">
+            <div class="li-en">${c.en}</div>
+            <div class="li-ko">${c.ko}</div>
+            <div class="li-meta"><span>U${c.unit}</span>${flagBadge(c.flag)}</div>
+          </div>
+          <button class="li-check ${st}" data-id="${c.id}">
+            ${st === 'k' ? '✓ 알아요' : st === 'u' ? '✕ 몰라요' : '체크'}
+          </button>
+        </div>
+      `;
+    }).join('');
+    body.querySelectorAll('.li-check').forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.dataset.id;
+        const cur = getStatus(id);
+        const nxt = cur === '' ? 'k' : cur === 'k' ? 'u' : '';
+        setStatus(id, nxt);
+        btn.className = 'li-check ' + nxt;
+        btn.textContent = nxt === 'k' ? '✓ 알아요' : nxt === 'u' ? '✕ 몰라요' : '체크';
+      };
+    });
+  }
+
+  document.getElementById('l-search').oninput = (e) => {
+    sessionStorage.setItem('cc_q', e.target.value);
+    sessionStorage.setItem('cc_show_traps', '0');
+    renderList(view);
+  };
+  document.getElementById('l-trap-btn').onclick = () => {
+    sessionStorage.setItem('cc_show_traps', showTraps ? '0' : '1');
+    renderList(view);
+  };
+}
+
+function setScope(sc) {
+  state.scope = sc;
+  state.unit = '';
+  sessionStorage.setItem('cc_scope', sc);
+  sessionStorage.setItem('cc_unit', '');
+  document.getElementById('unit-select').value = '';
+  document.querySelectorAll('.scope-row .chip[data-scope]').forEach(b => {
+    b.classList.toggle('active', b.dataset.scope === sc);
+  });
+  rebuildDeck();
+  state.qDeck = []; state.sDeck = []; state.mPairs = [];
+  render();
+}
+
+// Event bindings
+document.querySelectorAll('.scope-row .chip[data-scope]').forEach(b => {
+  b.onclick = () => setScope(b.dataset.scope);
+});
+document.getElementById('unit-select').onchange = (e) => {
+  state.unit = e.target.value;
+  sessionStorage.setItem('cc_unit', state.unit);
+  if (state.unit) {
+    document.querySelectorAll('.scope-row .chip[data-scope]').forEach(b => b.classList.remove('active'));
+  } else {
+    document.querySelector(`.scope-row .chip[data-scope="${state.scope}"]`)?.classList.add('active');
+  }
+  rebuildDeck();
+  state.qDeck = []; state.sDeck = []; state.mPairs = [];
+  render();
+};
+document.querySelectorAll('.tab-btn').forEach(b => {
+  b.onclick = () => {
+    state.tab = b.dataset.tab;
+    sessionStorage.setItem('cc_tab', state.tab);
+    document.querySelectorAll('.tab-btn').forEach(x => x.classList.toggle('active', x.dataset.tab === state.tab));
+    render();
+  };
+});
+
+// Restore initial UI active states
+if (state.unit) {
+  document.getElementById('unit-select').value = state.unit;
+  document.querySelectorAll('.scope-row .chip[data-scope]').forEach(b => b.classList.remove('active'));
+} else {
+  document.querySelectorAll('.scope-row .chip[data-scope]').forEach(b => {
+    b.classList.toggle('active', b.dataset.scope === state.scope);
+  });
+}
+document.querySelectorAll('.tab-btn').forEach(x => x.classList.toggle('active', x.dataset.tab === state.tab));
+
+render();
+</script>
+</body>
+</html>
