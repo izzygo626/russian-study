@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="통합사회2 퀴즈">
+<title>통합사회2 기말 대비 80제</title>
+<style>
+  :root {
+    --bg: #F6F7FB;
+    --surface: #FFFFFF;
+    --surface-2: #EEF1F7;
+    --text: #141824;
+    --muted: #647087;
+    --border: #E2E7F0;
+    --accent: #2E6BFF;
+    --accent-soft: #EBF1FF;
+    --good: #159A5A;
+    --good-soft: #E6F7EE;
+    --bad: #DF3E4B;
+    --bad-soft: #FDECEE;
+    --warn: #D9820B;
+    --warn-soft: #FFF5E6;
+    --shadow: 0 4px 16px rgba(17, 24, 39, 0.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0F131C;
+      --surface: #181E2B;
+      --surface-2: #222A3B;
+      --text: #F2F5FA;
+      --muted: #98A4BC;
+      --border: #2B354B;
+      --accent: #5C8EFF;
+      --accent-soft: rgba(92, 142, 255, 0.16);
+      --good: #34C77B;
+      --good-soft: rgba(52, 199, 123, 0.15);
+      --bad: #FF6470;
+      --bad-soft: rgba(255, 100, 112, 0.15);
+      --warn: #F5A623;
+      --warn-soft: rgba(245, 166, 35, 0.15);
+      --shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    line-height: 1.5;
+  }
+  body {
+    padding: 14px 14px calc(28px + env(safe-area-inset-bottom));
+    max-width: 780px;
+    margin: 0 auto;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 12px;
+  }
+  .title-wrap h1 {
+    font-family: "Do Hyeon", Pretendard, sans-serif;
+    font-size: 22px; margin: 0; font-weight: 700; letter-spacing: -0.3px;
+  }
+  .title-wrap .sub {
+    font-size: 12px; color: var(--muted); margin-top: 2px;
+  }
+  .score-pill {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 999px; padding: 6px 12px;
+    font-size: 12px; font-weight: 700; white-space: nowrap;
+    box-shadow: var(--shadow);
+  }
+  .score-pill span.g { color: var(--good); }
+  .score-pill span.b { color: var(--bad); }
+
+  .filters {
+    display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px;
+    margin-bottom: 10px; scrollbar-width: none;
+  }
+  .filters::-webkit-scrollbar { display: none; }
+  .chip {
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--muted); border-radius: 999px;
+    padding: 7px 12px; font-size: 13px; font-weight: 600;
+    white-space: nowrap; cursor: pointer; flex-shrink: 0;
+  }
+  .chip.active {
+    background: var(--accent); color: #fff; border-color: var(--accent);
+  }
+  .chip.wrong-chip.active {
+    background: var(--bad); border-color: var(--bad);
+  }
+
+  .toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 12px;
+  }
+  .progress-wrap {
+    flex: 1; min-width: 0;
+  }
+  .progress-text {
+    font-size: 12px; color: var(--muted); margin-bottom: 4px;
+    display: flex; justify-content: space-between;
+  }
+  .bar {
+    height: 7px; border-radius: 999px; background: var(--surface-2); overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%; background: var(--accent); width: 0%; transition: width 0.25s ease;
+  }
+  .tool-btn {
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--text); border-radius: 10px; padding: 6px 10px;
+    font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  .tool-btn.on {
+    background: var(--accent-soft); color: var(--accent); border-color: var(--accent);
+  }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 18px; padding: 18px 16px;
+    box-shadow: var(--shadow);
+  }
+  .q-meta {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 10px;
+  }
+  .q-badge {
+    font-size: 11px; font-weight: 700; padding: 4px 9px;
+    border-radius: 8px; background: var(--accent-soft); color: var(--accent);
+  }
+  .q-star {
+    border: none; background: transparent; font-size: 18px;
+    cursor: pointer; padding: 2px 6px; color: var(--muted);
+  }
+  .q-star.on { color: var(--warn); }
+  .q-text {
+    font-size: 17px; font-weight: 700; margin: 0 0 16px;
+    white-space: pre-line; word-break: keep-all;
+  }
+
+  .choices {
+    display: grid; gap: 9px;
+  }
+  .choices.ox {
+    grid-template-columns: 1fr 1fr;
+  }
+  .choice-btn {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%; text-align: left;
+    padding: 13px 14px; border-radius: 13px;
+    border: 1.5px solid var(--border); background: var(--surface-2);
+    color: var(--text); font-size: 15px; font-weight: 600;
+    cursor: pointer; transition: transform 0.08s ease, border-color 0.15s;
+    word-break: keep-all;
+  }
+  .choices.ox .choice-btn {
+    justify-content: center; font-size: 22px; font-weight: 800; padding: 18px 10px;
+  }
+  .choice-btn:active { transform: scale(0.985); }
+  .choice-num {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--surface); border: 1px solid var(--border);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; flex-shrink: 0; color: var(--muted);
+  }
+  .choice-btn.correct {
+    background: var(--good-soft); border-color: var(--good); color: var(--good);
+  }
+  .choice-btn.correct .choice-num {
+    background: var(--good); border-color: var(--good); color: #fff;
+  }
+  .choice-btn.wrong {
+    background: var(--bad-soft); border-color: var(--bad); color: var(--bad);
+  }
+  .choice-btn.wrong .choice-num {
+    background: var(--bad); border-color: var(--bad); color: #fff;
+  }
+
+  .exp-box {
+    margin-top: 14px; padding: 13px 14px; border-radius: 12px;
+    background: var(--surface-2); border-left: 4px solid var(--accent);
+    font-size: 14px; display: none; word-break: keep-all;
+  }
+  .exp-box.show { display: block; }
+  .exp-box.good { border-left-color: var(--good); }
+  .exp-box.bad { border-left-color: var(--bad); }
+  .exp-title { font-weight: 800; margin-bottom: 4px; font-size: 13px; }
+
+  .nav-row {
+    display: flex; gap: 10px; margin-top: 14px;
+  }
+  .nav-btn {
+    flex: 1; padding: 13px; border-radius: 13px;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--text); font-size: 15px; font-weight: 700; cursor: pointer;
+  }
+  .nav-btn.primary {
+    background: var(--accent); color: #fff; border-color: var(--accent);
+  }
+  .nav-btn:disabled { opacity: 0.4; cursor: default; }
+
+  .empty-state {
+    text-align: center; padding: 36px 16px; color: var(--muted); font-size: 15px;
+  }
+  .footer-actions {
+    display: flex; justify-content: center; gap: 10px; margin-top: 14px;
+  }
+  .ghost-btn {
+    border: none; background: transparent; color: var(--muted);
+    font-size: 12px; text-decoration: underline; cursor: pointer; padding: 6px;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="title-wrap">
+      <h1>통합사회2 기말 대비 80제</h1>
+      <div class="sub">윤리 · 경제 · 자원 전 범위 톡톡 퀴즈</div>
+    </div>
+    <div class="score-pill" id="scorePill">0 / 80</div>
+  </header>
+
+  <div class="filters" id="filters"></div>
+
+  <div class="toolbar">
+    <div class="progress-wrap">
+      <div class="progress-text">
+        <span id="progLabel">1 / 80</span>
+        <span id="accLabel">정답률 -</span>
+      </div>
+      <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+    </div>
+    <button class="tool-btn" id="shuffleBtn">🔀 섞기</button>
+    <button class="tool-btn" id="oxOnlyBtn">OX만</button>
+  </div>
+
+  <div class="card" id="quizCard"></div>
+
+  <div class="nav-row">
+    <button class="nav-btn" id="prevBtn">← 이전</button>
+    <button class="nav-btn primary" id="nextBtn">다음 →</button>
+  </div>
+
+  <div class="footer-actions">
+    <button class="ghost-btn" id="resetBtn">풀이 기록 초기화</button>
+  </div>
+
+<script>
+const QUESTIONS = [{"id": "p1_01", "part": "윤리·평화·통일", "type": "ox", "q": "칸트에 따르면 형벌은 범죄 예방과 범죄자 교화를 위한 수단으로 사용될 수 있다.", "choices": ["O", "X"], "ans": 1, "exp": "X! 칸트(응보주의)는 형벌이 오직 정의를 실현하기 위한 수단일 뿐, 범죄 예방이나 교화 등 사회적 선을 위한 수단이 될 수 없다고 봅니다."}, {"id": "p1_02", "part": "윤리·평화·통일", "type": "ox", "q": "칸트는 사형의 선고와 집행이 살인자의 동의를 전제로 해야 한다고 본다.", "choices": ["O", "X"], "ans": 1, "exp": "X! 범죄자는 처벌받을 행위를 의욕했기 때문에 처벌받는 것이며, 처벌 자체에 대한 살인자의 동의는 필요 없습니다."}, {"id": "p1_03", "part": "윤리·평화·통일", "type": "mc", "q": "칸트가 사형을 찬성하는 이유로 옳지 않은 것은?", "choices": ["동등성의 원리에 부합함", "범죄 억제 효과가 가장 큼", "살인자의 인격·자율성 존중", "죄책감에서 벗어나게 해 줌"], "ans": 1, "exp": "범죄 억제 효과는 공리주의(벤담·베카리아)의 기준입니다. 칸트는 동등성의 원리(응보)와 인격 존중을 근거로 사형에 찬성합니다."}, {"id": "p1_04", "part": "윤리·평화·통일", "type": "ox", "q": "칸트에 따르면 살인자는 사형 선고로 생명권과 시민 자격은 상실하지만 인간성(생득적 인격성)은 상실되지 않는다.", "choices": ["O", "X"], "ans": 0, "exp": "O! 생득적 인격성은 물권의 대상이 되는 것으로부터 살인자를 보호해 줍니다."}, {"id": "p1_05", "part": "윤리·평화·통일", "type": "mc", "q": "사형제에 대한 세 사상가의 입장을 순서대로 바르게 짝지은 것은?\n[칸트 - 벤담 - 베카리아]", "choices": ["찬성 - 찬성 - 반대", "찬성 - 조건부 판단 - 반대", "반대 - 조건부 판단 - 찬성", "찬성 - 반대 - 조건부 판단"], "ans": 1, "exp": "칸트는 찬성, 벤담은 공리 계산에 따른 조건부 판단(찬성도 반대도 아님), 베카리아는 반대입니다."}, {"id": "p1_06", "part": "윤리·평화·통일", "type": "mc", "q": "벤담의 입장에서 사형제가 정당화되는 조건은?", "choices": ["살인자의 동의가 있을 때", "동등성의 원리에 부합할 때", "손해 < 사회적 이익일 때", "사회계약에 포함될 때"], "ans": 2, "exp": "벤담은 형벌 그 자체는 악이지만, 사형으로 인한 손해보다 사회적 이익이 더 클 때 허용된다고 봅니다."}, {"id": "p1_07", "part": "윤리·평화·통일", "type": "mc", "q": "베카리아가 사형을 반대하며 제시한 대안은?", "choices": ["징역형 폐지", "종신노역형", "사회봉사명령", "추방형"], "ans": 1, "exp": "베카리아는 오랜 기간 노역을 목격하게 해 지속성을 높이고 범죄 억제 효과를 높이는 '종신노역형'을 대안으로 제시했습니다."}, {"id": "p1_08", "part": "윤리·평화·통일", "type": "ox", "q": "베카리아는 생명권이 사회계약에 양도되었으나, 억제 효과가 작아 사형을 폐지해야 한다고 본다.", "choices": ["O", "X"], "ans": 1, "exp": "X! 생명권(양도/위임)은 사회계약 내용에 포함되지 않으므로 사형은 부당한 형벌입니다."}, {"id": "p1_09", "part": "윤리·평화·통일", "type": "mc", "q": "다음 중 '교정적 정의의 기초가 되는 원칙이 존재하는가?'라는 질문에 '예'라고 답할 사상가는?", "choices": ["칸트만", "베카리아만", "칸트, 베카리아 모두", "둘 다 아니요"], "ans": 2, "exp": "형성평가 핵심 함정! 칸트는 동등성 원리, 베카리아는 비례 원리 등 교정적 정의의 원칙이 존재한다고 두 사람 모두 '예'라고 답합니다."}, {"id": "p1_10", "part": "윤리·평화·통일", "type": "ox", "q": "베카리아는 형벌이 '강도'보다 '지속성'이 클수록 범죄 억제 효과가 높다고 본다.", "choices": ["O", "X"], "ans": 0, "exp": "O! 형벌의 강도 < 지속성이며, 공개적으로 징역을 이행해 범죄 예방 효과를 높여야 합니다."}, {"id": "p1_11", "part": "윤리·평화·통일", "type": "mc", "q": "갈퉁이 구분한 평화 중, 직접적 폭력뿐만 아니라 구조적·문화적 폭력도 없는 상태는?", "choices": ["소극적 평화", "적극적 평화", "영구 평화", "형식적 평화"], "ans": 1, "exp": "직접적 폭력만 없는 상태는 소극적 평화, 구조적·문화적 폭력까지 모두 없는 상태가 적극적 평화입니다."}, {"id": "p1_12", "part": "윤리·평화·통일", "type": "mc", "q": "갈퉁의 폭력 유형 중 '종교·사상·언어·매체 등이 직접·구조적 폭력을 정당화하는 것'은?", "choices": ["직접적 폭력", "구조적 폭력", "문화적 폭력", "제도적 폭력"], "ans": 2, "exp": "문화적 폭력은 구조적·직접적 폭력을 올바른 것으로 보이게(가스라이팅·정당화) 만듭니다."}, {"id": "p1_13", "part": "윤리·평화·통일", "type": "ox", "q": "갈퉁은 평화적이지 않은 수단으로도 일시적인 평화를 실현할 수 있다고 보았다.", "choices": ["O", "X"], "ans": 1, "exp": "X! 갈퉁은 '평화적이지 않은 수단으로는 결코 평화를 실현할 수 없다'고 보았습니다."}, {"id": "p1_14", "part": "윤리·평화·통일", "type": "mc", "q": "다음 중 개인·민간단체 중심의 '비정부 기구(NGO)'에 해당하지 않는 것은?", "choices": ["국제 앰네스티", "그린피스", "국경 없는 의사회", "세계 무역 기구(WTO)"], "ans": 3, "exp": "UN, WTO, 국제 사법 재판소(ICJ)는 각국 정부가 주체가 되는 '국제 기구'입니다."}, {"id": "p1_15", "part": "윤리·평화·통일", "type": "ox", "q": "칸트의 영구 평화론에 따르면, 국제법은 주권적 권력을 지닌 단일 세계 국가에 기초해야 한다.", "choices": ["O", "X"], "ans": 1, "exp": "X! 단일 세계 국가가 아니라, 개별 국가의 독립성을 인정하는 '자유로운 국가들의 연방 체제'에 기초해야 합니다."}, {"id": "p1_16", "part": "윤리·평화·통일", "type": "ox", "q": "칸트의 환대권은 이방인에게 영구 거주를 무조건 보장해야 하는 권리이다.", "choices": ["O", "X"], "ans": 1, "exp": "X! 평화적으로 행동하는 한 적으로 대우받지 않을 권리일 뿐, 무조건적인 영구 거주 보장이 아닙니다."}, {"id": "p1_17", "part": "윤리·평화·통일", "type": "mc", "q": "1945년 12월 신탁 통치 결정이 내려진 회의는?", "choices": ["카이로 회담", "모스크바 3국 외상 회의", "6·15 남북 정상 회담", "4·27 판문점 회담"], "ans": 1, "exp": "1945년 12월 모스크바 3국 외상 회의에서 결정된 신탁 통치에 대한 찬반 논쟁과 이념 갈등이 분단의 국내적 배경이 되었습니다."}, {"id": "p1_18", "part": "윤리·평화·통일", "type": "mc", "q": "'내부 문제 불간섭'과 '화해·협력'을 핵심으로 하는 남북 정상 선언은?", "choices": ["6·15 공동 선언(2000)", "10·4 남북 공동 선언(2007)", "4·27 판문점 선언(2018)", "7·4 남북 공동 성명(1972)"], "ans": 1, "exp": "6·15는 자주해결·연합제/연방제·이산가족·비전향장기수, 10·4는 불간섭·화해협력, 4·27은 관계의 전면적·획기적 개선입니다."}, {"id": "p1_19", "part": "윤리·평화·통일", "type": "mc", "q": "분단 비용·통일 비용·통일 편익의 성격 연결이 바른 것은?", "choices": ["분단 비용: 한시적·투자적", "통일 비용: 지속적·소모적", "통일 편익: 일시적·소모적", "통일 비용: 한시적·투자적"], "ans": 3, "exp": "분단 비용은 지속·소모적, 통일 비용은 한시·투자적, 통일 편익은 지속적이며 통일 비용을 능가합니다."}, {"id": "p1_20", "part": "윤리·평화·통일", "type": "ox", "q": "개성 공단은 2004년 첫 합작품을 선보였으나, 2016년 북한 도발 심화로 가동이 전면 중단되었다.", "choices": ["O", "X"], "ans": 0, "exp": "O! 2004년 12월 첫 합작품을 선보였고 2016년 가동이 전면 중단되었습니다."}, {"id": "p2_01", "part": "경제 체제·자본주의·선택", "type": "mc", "q": "'생산 수단의 소유 형태'를 기준으로 경제 체제를 나눈 것은?", "choices": ["시장 경제 / 계획 경제", "자본주의 / 사회주의", "혼합 경제 / 전통 경제", "상업 / 산업 자본주의"], "ans": 1, "exp": "생산 수단의 소유 형태(사적 소유 vs 국유/공유) 기준은 자본주의/사회주의, 문제 해결 방식 기준은 시장/계획 경제 체제입니다."}, {"id": "p2_02", "part": "경제 체제·자본주의·선택", "type": "ox", "q": "시장 경제 체제는 형평성보다 효율성을 중시한다.", "choices": ["O", "X"], "ans": 0, "exp": "O! 시장 경제 체제는 효율성 > 형평성, 계획 경제 체제는 형평성 > 효율성입니다."}, {"id": "p2_03", "part": "경제 체제·자본주의·선택", "type": "mc", "q": "다음 중 계획 경제 체제의 한계로 옳지 않은 것은?", "choices": ["경제적 유인 부족(효율성↓)", "비효율적인 자원 배분", "소비자의 다양한 요구 반영 어려움", "극심한 빈부 격차 발생"], "ans": 3, "exp": "빈부 격차와 경기 변동(실업·인플레)은 시장 경제 체제의 한계입니다."}, {"id": "p2_04", "part": "경제 체제·자본주의·선택", "type": "mc", "q": "혼합 경제 체제가 등장한 직접적인 배경은?", "choices": ["1970년대 석유 파동", "1930년대 대공황", "영국의 산업 혁명", "신항로 개척"], "ans": 1, "exp": "1930년대 대공황으로 시장의 자동 조절 기능에 한계를 체감한 정부가 적극 개입하면서 혼합 경제 체제가 등장했습니다."}, {"id": "p2_05", "part": "경제 체제·자본주의·선택", "type": "ox", "q": "오늘날 대부분의 국가는 혼합 경제 체제를 채택하고 있으며, 국가마다 혼합의 정도는 동일하다.", "choices": ["O", "X"], "ans": 1, "exp": "X! 국가가 추구하는 목표에 따라 혼합의 정도는 다릅니다."}, {"id": "p2_06", "part": "경제 체제·자본주의·선택", "type": "mc", "q": "관습, 전통, 종교 등에 의해 경제 문제를 해결하는 체제는?", "choices": ["혼합 경제 체제", "계획 경제 체제", "전통 경제 체제", "시장 경제 체제"], "ans": 2, "exp": "관습·전통·종교 등에 의해 경제 문제를 해결하는 것은 전통 경제 체제입니다."}, {"id": "p2_07", "part": "경제 체제·자본주의·선택", "type": "ox", "q": "애덤 스미스는 『국부론』에서 개인의 사익 추구가 곧 공익으로 이어진다고 보았다.", "choices": ["O", "X"], "ans": 0, "exp": "O! '보이지 않는 손'이 자원의 효율적 배분에 기여해 사익이 공익으로 이어진다고 보았습니다."}, {"id": "p2_08", "part": "경제 체제·자본주의·선택", "type": "mc", "q": "폴라니가 제시한 교환 방식 3가지에 해당하지 않는 것은?", "choices": ["호혜", "재분배", "시장 교역", "자유방임"], "ans": 3, "exp": "폴라니의 교환 방식 3가지는 호혜, 재분배, 시장 교역입니다. 인간다운 삶을 위해 호혜·재분배 기능을 살려야 한다고 봅니다."}, {"id": "p2_09", "part": "경제 체제·자본주의·선택", "type": "mc", "q": "상품의 생산보다 '유통 과정'에서 국가의 부를 키우고자 하며 중상주의를 바탕으로 한 시기는?", "choices": ["상업자본주의", "산업자본주의", "수정자본주의", "신자유주의"], "ans": 0, "exp": "상업자본주의는 신항로 개척, 중상주의(금·은 확보), 유통 과정에서의 부 축적이 특징입니다."}, {"id": "p2_10", "part": "경제 체제·자본주의·선택", "type": "mc", "q": "자본주의 발전 과정에서 다음 화살표 흐름이 나타난 시기는?\n[유효수요↓ → 재고↑ → 실업↑ → 소득↓]", "choices": ["상업자본주의", "산업자본주의", "수정자본주의", "신자유주의"], "ans": 2, "exp": "과잉생산과 유효수요 부족으로 대공황이 발생하며 수정자본주의(케인즈, 뉴딜 정책)가 등장했습니다."}, {"id": "p2_11", "part": "경제 체제·자본주의·선택", "type": "mc", "q": "미국 루스벨트 정부가 대공황 극복을 위해 시행한 적극적 경기 부양 정책은?", "choices": ["중상주의 정책", "뉴딜 정책", "자유방임주의", "민영화 정책"], "ans": 1, "exp": "뉴딜 정책(농업조정법, 테네시 계곡 개발, 국가산업부흥법, 사회보장법)은 큰 정부의 대표적인 적극적 경제정책입니다."}, {"id": "p2_12", "part": "경제 체제·자본주의·선택", "type": "mc", "q": "1970년대 석유 파동으로 경기 침체와 물가 상승이 동시에 발생한 현상은?", "choices": ["디플레이션", "스태그플레이션", "유효수요 부족", "시장 실패"], "ans": 1, "exp": "스태그플레이션(경기침체+물가상승)과 정부 실패를 배경으로 신자유주의(하이에크)가 대두되었습니다."}, {"id": "p2_13", "part": "경제 체제·자본주의·선택", "type": "mc", "q": "정부 개입 정도가 작은 것부터 큰 순서대로 바르게 나열한 것은?", "choices": ["산업 < 신자유 < 수정", "신자유 < 산업 < 수정", "수정 < 신자유 < 산업", "산업 < 수정 < 신자유"], "ans": 0, "exp": "정부 개입 정도: 산업자본주의 < 신자유주의 < 수정자본주의 순입니다."}, {"id": "p2_14", "part": "경제 체제·자본주의·선택", "type": "mc", "q": "다음 사상가와 경제 사조의 연결이 틀린 것은?", "choices": ["애덤 스미스 - 산업자본주의", "케인즈 - 수정자본주의", "하이에크 - 신자유주의", "마르크스 - 상업자본주의"], "ans": 3, "exp": "마르크스(『자본론』)는 사회주의의 대표적 사상가입니다."}, {"id": "p2_15", "part": "경제 체제·자본주의·선택", "type": "ox", "q": "신자유주의는 공기업 민영화, 노동 시장 유연화, 사회 보장 제도 축소를 주장한다.", "choices": ["O", "X"], "ans": 0, "exp": "O! 정부의 시장 개입과 기업 세금을 줄이고 생산적 복지를 지향합니다."}, {"id": "p2_16", "part": "경제 체제·자본주의·선택", "type": "ox", "q": "합리적 선택을 할 때는 이미 지출되어 회수할 수 없는 매몰 비용도 반드시 고려해야 한다.", "choices": ["O", "X"], "ans": 1, "exp": "X! 매몰 비용은 이미 지출되어 회수할 수 없으므로 합리적 선택 시 고려해서는 안 됩니다."}, {"id": "p2_17", "part": "경제 체제·자본주의·선택", "type": "mc", "q": "합리적 선택에서 '순편익'을 구하는 공식으로 옳은 것은?", "choices": ["편익 - 명시적 비용", "편익 - 기회비용", "편익 + 암묵적 비용", "명시적 비용 + 암묵적 비용"], "ans": 1, "exp": "순편익 = 편익 - 기회비용(명시적 비용 + 암묵적 비용)이며, 순편익 > 0일 때 합리적 선택입니다."}, {"id": "p2_18", "part": "경제 체제·자본주의·선택", "type": "mc", "q": "X(가격 1만 원, 편익 2.5만 원)와 Y(가격 1.5만 원, 편익 3.2만 원) 중 X를 선택할 때 기회비용은?", "choices": ["10,000원", "17,000원", "27,000원", "32,000원"], "ans": 2, "exp": "명시적 비용(10,000원) + 암묵적 비용(Y의 순가치: 32,000 - 15,000 = 17,000원) = 27,000원입니다."}, {"id": "p2_19", "part": "경제 체제·자본주의·선택", "type": "mc", "q": "위 문제(X: 가격 1만/편익 2.5만, Y: 가격 1.5만/편익 3.2만)에서 Y를 선택할 때 순편익은?", "choices": ["-2,000원", "+2,000원", "+15,000원", "+17,000원"], "ans": 1, "exp": "Y의 기회비용 = 15,000 + (25,000 - 10,000) = 30,000원. 따라서 순편익 = 32,000 - 30,000 = +2,000원!"}, {"id": "p2_20", "part": "경제 체제·자본주의·선택", "type": "mc", "q": "경제 주체와 그 역할의 연결이 틀린 것은?", "choices": ["정부: 외부 효과 대비 경제적 유인 제공", "기업: 기업가 정신 및 사회적 책임", "노동자: 대화·협상, 기업과 상생", "소비자: 이윤 극대화와 재정 공급"], "ans": 3, "exp": "소비자의 역할은 '소비 주권' 행사와 '윤리적 소비' 고민입니다. 재정 주체는 정부, 이윤 추구는 기업입니다."}, {"id": "p3_01", "part": "시장실패·금융·무역", "type": "mc", "q": "다음 중 시장 실패의 요인 4가지에 해당하지 않는 것은?", "choices": ["독과점", "외부 효과", "공공재 부족", "완전 경쟁 시장"], "ans": 3, "exp": "시장 실패 요인은 독과점(불완전 경쟁시장), 외부 효과, 공공재 부족, 정보의 비대칭성입니다."}, {"id": "p3_02", "part": "시장실패·금융·무역", "type": "ox", "q": "독과점 시장에서는 공급자들이 담합을 통해 소비자가 비싼 값으로 상품을 구입하게 되고 소비자 잉여가 감소한다.", "choices": ["O", "X"], "ans": 0, "exp": "O! 자원의 비효율적 배분과 소비자 잉여 감소 문제가 나타납니다."}, {"id": "p3_03", "part": "시장실패·금융·무역", "type": "mc", "q": "독감 백신 접종이나 교육처럼 다른 경제 주체에게 의도치 않은 이익을 주고 대가를 받지 않는 것은?", "choices": ["외부 경제", "외부 불경제", "무임승차", "도덕적 해이"], "ans": 0, "exp": "긍정적 외부 효과인 '외부 경제'입니다. 사회적 최적 수준보다 과소 생산·소비됩니다."}, {"id": "p3_04", "part": "시장실패·금융·무역", "type": "ox", "q": "외부 경제(긍정적)의 생산 측면에서는 '사회적 비용 > 사적 비용'이다.", "choices": ["O", "X"], "ans": 1, "exp": "X! 외부 경제는 생산 측면에서 사회적 비용 < 사적 비용, 소비 측면에서 사회적 편익 > 사적 편익입니다."}, {"id": "p3_05", "part": "시장실패·금융·무역", "type": "mc", "q": "외부 불경제(흡연, 오염 물질 배출)가 발생했을 때 시장의 상태는?", "choices": ["최적 수준보다 과소 생산·소비", "최적 수준보다 과다 생산·소비", "최적 수준과 일치", "생산이 전혀 이루어지지 않음"], "ans": 1, "exp": "외부 불경제는 사회적 비용 > 사적 비용, 사회적 편익 < 사적 편익이므로 사회적 최적 수준보다 과다 생산·소비됩니다."}, {"id": "p3_06", "part": "시장실패·금융·무역", "type": "mc", "q": "국방, 치안, 신호등 같은 공공재의 두 가지 특성은?", "choices": ["경합성, 배제성", "비경합성, 배제성", "경합성, 비배제성", "비경합성, 비배제성"], "ans": 3, "exp": "공공재는 소비의 비경합성(같이 써도 안 줄어듦)과 비배제성(돈 안 내도 못 막음)을 가집니다."}, {"id": "p3_07", "part": "시장실패·금융·무역", "type": "mc", "q": "공공재의 '비배제성' 때문에 소비자들이 대가를 지불하지 않고 소비하려는 경향은?", "choices": ["역선택", "무임승차 문제", "도덕적 해이", "정부 실패"], "ans": 1, "exp": "비배제성으로 인해 무임승차 문제가 발생하며, 기업이 이윤을 얻을 수 없어 과소 생산됩니다."}, {"id": "p3_08", "part": "시장실패·금융·무역", "type": "mc", "q": "중고차 시장에서 정보가 부족한 소비자가 외형만 보고 불량품을 구매하는 현상은?", "choices": ["역선택", "도덕적 해이", "무임승차", "외부 불경제"], "ans": 0, "exp": "정보가 부족한 당사자가 불리한 선택을 하는 경향은 '역선택'입니다."}, {"id": "p3_09", "part": "시장실패·금융·무역", "type": "mc", "q": "의료 보험 가입자가 건강 관리를 소홀히 하거나 위험을 회피하지 않는 현상은?", "choices": ["역선택", "도덕적 해이", "외부 경제", "독과점"], "ans": 1, "exp": "정보가 많은 당사자가 사익을 위해 행동하여 바람직하지 않은 결과가 나타나는 경향은 '도덕적 해이'입니다."}, {"id": "p3_10", "part": "시장실패·금융·무역", "type": "mc", "q": "자산 관리 고려 요소 중 '현재 자산을 얼마나 쉽고 빠르게 현금화할 수 있는 정도'(=환금성)는?", "choices": ["안전성", "수익성", "유동성", "형평성"], "ans": 2, "exp": "유동성(=환금성)입니다. 안전성은 가치 보호 정도, 수익성은 수익 창출 기대 정도입니다."}, {"id": "p3_11", "part": "시장실패·금융·무역", "type": "mc", "q": "금융 자산(예금·채권·주식)의 '안전성'을 높은 순서대로 나열한 것은?", "choices": ["예금 > 채권 > 주식", "주식 > 채권 > 예금", "채권 > 예금 > 주식", "예금 > 주식 > 채권"], "ans": 0, "exp": "안전성은 예금 > 채권 > 주식, 수익성은 주식 > 채권 > 예금 순입니다."}, {"id": "p3_12", "part": "시장실패·금융·무역", "type": "ox", "q": "채권 투자자는 배당 수익과 시세 차익을 기대할 수 있다.", "choices": ["O", "X"], "ans": 1, "exp": "X! 채권은 '이자 수익 + 시세 차익'이며, '배당 수익 + 시세 차익'은 주식입니다."}, {"id": "p3_13", "part": "시장실패·금융·무역", "type": "mc", "q": "계좌 개설 시 일정 금액을 한 번에 예치한 후 만기일에 원리금을 수령하는 상품은?", "choices": ["보통 예금", "당좌 예금", "정기 예금", "정기 적금"], "ans": 2, "exp": "정기 예금은 한 번에 목돈 예치, 정기 적금은 일정 기간 정기적으로 적립하는 저축성 예금입니다."}, {"id": "p3_14", "part": "시장실패·금융·무역", "type": "ox", "q": "펀드는 간접 투자 상품으로, 예금보다 수익이 높을 수 있지만 원금 손실 가능성이 있다.", "choices": ["O", "X"], "ans": 0, "exp": "O! 기타 금융 자산(펀드·보험·연금) 중 펀드는 원금 손실 가능성이 있습니다."}, {"id": "p3_15", "part": "시장실패·금융·무역", "type": "mc", "q": "생애 주기별 금융 생활 설계에서 '소득 곡선'이 가장 높은 시기는?", "choices": ["20대 후반 (결혼 준비기)", "30대 초중반 (신혼기)", "40대 중후반 (자녀 성장기)", "60대 초중반 (은퇴 생활기)"], "ans": 2, "exp": "생애 주기 곡선에서 소득은 40대 중후반~50대 초중반에 정점에 달하고, 은퇴 후에는 소비가 소득을 웃돕니다."}, {"id": "p3_16", "part": "시장실패·금융·무역", "type": "mc", "q": "국가 간 무역이 발생하는 근본 원인은 각국의 조건 차이로 인한 무엇의 차이 때문인가?", "choices": ["인구 수", "생산비", "화폐 단위", "국토 면적"], "ans": 1, "exp": "생산 자원 부존량, 기술 수준, 지리적 조건 등의 차이로 인한 '생산비' 차이 때문에 무역이 발생합니다."}, {"id": "p3_17", "part": "시장실패·금융·무역", "type": "mc", "q": "애덤 스미스의 '절대 우위론'이 가진 한계는?", "choices": ["2국 2재를 가정함", "한 나라가 두 재화 모두 절대 우위/열위일 때 설명 불가", "기회비용 개념을 과도하게 사용함", "보호무역의 근거가 됨"], "ans": 1, "exp": "한 국가가 두 재화 모두 절대 우위 또는 절대 열위인 경우 발생하는 무역을 설명하지 못합니다."}, {"id": "p3_18", "part": "시장실패·금융·무역", "type": "ox", "q": "데이비드 리카도의 비교 우위론에 따르면, 한 국가가 두 재화 모두 절대 우위를 가져도 무역의 이익이 발생한다.", "choices": ["O", "X"], "ans": 0, "exp": "O! 다른 국가에 비해 기회비용이 더 작은 재화(비교 우위)에 특화해 교환하면 모두에게 이익이 발생합니다."}, {"id": "p3_19", "part": "시장실패·금융·무역", "type": "ox", "q": "비교 우위론은 '국가 간 생산 요소의 이동이 자유롭다'는 것을 전제로 한다.", "choices": ["O", "X"], "ans": 1, "exp": "X! 비교 우위론의 전제는 '2국 2재, 생산요소는 노동 한 가지, 국가 간 생산요소 이동 X, 완전 경쟁·완전 정보'입니다."}, {"id": "p3_20", "part": "시장실패·금융·무역", "type": "mc", "q": "지속가능발전에 기여하는 국제무역 방안 중 '제도적 차원'에 해당하는 것은?", "choices": ["세계시민으로서의 자질 함양", "정기적 소통과 교육 기회 확대", "공정 무역 모델 제시", "시민 인식 제고"], "ans": 2, "exp": "친환경 기업 성장 지원, 환경 관련 무역 자유화 증진, 공정 무역 모델 제시는 '제도적 차원'입니다."}, {"id": "p4_01", "part": "자원과 지속가능한 삶", "type": "ox", "q": "인간 생활에 이용 가치가 있고 기술적으로 꺼낼 수 있다면, 비용이 많이 들어도 자원으로 본다.", "choices": ["O", "X"], "ans": 1, "exp": "X! 이용 가치 + 기술적 이용 가능 + 경제적 의미(이윤) 3가지를 모두 충족해야 자원입니다."}, {"id": "p4_02", "part": "자원과 지속가능한 삶", "type": "mc", "q": "'200년 전 석유는 쓸모없는 액체였고, 인도의 소는 교통·농경 수단이다'와 관련된 자원의 특성은?", "choices": ["유한성", "편재성", "가변성", "비경합성"], "ans": 2, "exp": "시대·문화권·장소에 따라 자원의 가치가 달라지는 것은 '가변성'입니다."}, {"id": "p4_03", "part": "자원과 지속가능한 삶", "type": "mc", "q": "석유·천연가스가 서남아시아에 편중되어 OPEC 같은 자원 통제·가격 담합이 나타나는 것은 자원의 어떤 특성 때문인가?", "choices": ["유한성", "편재성", "가변성", "희소성"], "ans": 1, "exp": "특정 지역에 몰려 있는 '편재성'이 자원민족주의로 이어집니다."}, {"id": "p4_04", "part": "자원과 지속가능한 삶", "type": "mc", "q": "다음 중 1차 에너지를 변환·가공한 '2차 에너지'에 해당하는 것은?", "choices": ["석탄", "원자력", "전력", "천연가스"], "ans": 2, "exp": "전력과 도시가스는 1차 에너지를 변환·가공한 2차 에너지입니다."}, {"id": "p4_05", "part": "자원과 지속가능한 삶", "type": "mc", "q": "세계 1차 에너지 소비 구조 순위(큰 것부터)로 옳은 것은?", "choices": ["석유 > 석탄 > 천연가스 > 신재생 > 수력 > 원자력", "석탄 > 석유 > 천연가스 > 수력 > 신재생 > 원자력", "석유 > 천연가스 > 석탄 > 원자력 > 수력 > 신재생", "석유 > 석탄 > 천연가스 > 원자력 > 신재생 > 수력"], "ans": 0, "exp": "석유 > 석탄 > 천연가스 > 신·재생 > 수력 > 원자력 순입니다!"}, {"id": "p4_06", "part": "자원과 지속가능한 삶", "type": "mc", "q": "고기 습곡 산지에 주로 매장되며, 산업혁명 이후 가장 먼저 이용되기 시작한 화석 연료는?", "choices": ["석유", "석탄", "천연가스", "우라늄"], "ans": 1, "exp": "석탄은 고기 습곡 산지에 분포하며 이용 시작이 가장 빠르고 대기 오염이 가장 심합니다."}, {"id": "p4_07", "part": "자원과 지속가능한 삶", "type": "mc", "q": "화석 연료 중 '가정용(도시가스)'이 주된 차별점이며, 액화(LNG) 기술 발달 이후 가장 늦게 이용된 것은?", "choices": ["석탄", "석유", "천연가스", "수력"], "ans": 2, "exp": "천연가스는 배사 구조 위쪽에 모이며, 가정용(도시가스) 비율이 높고 대기 오염이 가장 적습니다."}, {"id": "p4_08", "part": "자원과 지속가능한 삶", "type": "mc", "q": "화석 에너지의 대륙별 '매장량' 1위 연결이 바른 것은?", "choices": ["석탄: 서남아시아", "석유: 아시아·오세아니아", "천연가스: 유럽", "석탄: 아시아·오세아니아"], "ans": 3, "exp": "석유(48.3%)와 천연가스(40.5%) 매장량 1위는 서남아시아, 석탄(42.8%) 매장량 1위는 아시아·오세아니아입니다."}, {"id": "p4_09", "part": "자원과 지속가능한 삶", "type": "mc", "q": "화석 에너지별 '생산 1위' 국가를 순서대로 바르게 연결한 것은?\n[석탄 - 석유 - 천연가스]", "choices": ["중국 - 사우디 - 러시아", "중국 - 미국 - 미국", "인도네시아 - 미국 - 미국", "중국 - 미국 - 러시아"], "ans": 1, "exp": "생산 1위는 석탄 중국(52.8%), 석유 미국(17.2%), 천연가스 미국(24.2%)입니다! (석유 수출 1위가 사우디)"}, {"id": "p4_10", "part": "자원과 지속가능한 삶", "type": "ox", "q": "석탄, 석유, 천연가스 3가지 모두 세계 '수입' 1위 국가는 중국이다.", "choices": ["O", "X"], "ans": 0, "exp": "O! 석탄(18.0%), 석유(17.8%), 천연가스(12.0%) 모두 수입 1위는 중국입니다."}, {"id": "p4_11", "part": "자원과 지속가능한 삶", "type": "mc", "q": "천연가스를 주로 '파이프라인'으로 유럽에 수출하는 국가는?", "choices": ["카타르", "호주", "러시아", "인도네시아"], "ans": 2, "exp": "러시아는 파이프라인으로 유럽에 수출하고, 카타르·호주는 한국·일본으로 해상(LNG) 수송합니다."}, {"id": "p4_12", "part": "자원과 지속가능한 삶", "type": "mc", "q": "원자력 발전의 '총량(발전량)' 1위 국가와 '전력 생산 비중' 1위 국가는?", "choices": ["총량 미국 / 비중 프랑스", "총량 프랑스 / 비중 미국", "총량 중국 / 비중 한국", "총량 미국 / 비중 우크라이나"], "ans": 0, "exp": "총량 1위는 미국(30.3%), 비중 1위는 프랑스(63.0%)입니다! 묻는 것이 총량인지 비중인지 꼭 확인하세요."}, {"id": "p4_13", "part": "자원과 지속가능한 삶", "type": "ox", "q": "원자력 발전은 발전 과정에서 대기 오염이 적으므로 '친환경 에너지'로 단정할 수 있다.", "choices": ["O", "X"], "ans": 1, "exp": "X! 핵폐기물 처리와 방사능 유출 위험 때문에 '친환경'이라 단정하지 않습니다."}, {"id": "p4_14", "part": "자원과 지속가능한 삶", "type": "ox", "q": "신·재생 에너지는 유한성이 거의 없으나, 편재성은 화석 연료보다 크다.", "choices": ["O", "X"], "ans": 0, "exp": "O! 낙차·바람·일사량·판 경계 등 자연 조건이 맞는 곳에서만 가능해 화석 연료보다 편재성이 큽니다."}, {"id": "p4_15", "part": "자원과 지속가능한 삶", "type": "mc", "q": "유량이 풍부하고 낙차가 큰 지형(열대 기후, 빙하 침식 지형 피오르)에 유리하며 개발 역사가 가장 긴 신·재생 에너지는?", "choices": ["풍력", "수력", "태양광", "지열"], "ans": 1, "exp": "수력 발전입니다. 브라질, 캐나다, 노르웨이, 중국이 대표적입니다."}, {"id": "p4_16", "part": "자원과 지속가능한 삶", "type": "mc", "q": "대륙 서쪽 중위도(서안 해양성 기후, 편서풍) 지역인 영국·독일에 유리한 발전은?", "choices": ["수력", "풍력", "태양광", "지열"], "ans": 1, "exp": "'대륙의 서쪽'이 나오면 영국·독일의 풍력 발전입니다."}, {"id": "p4_17", "part": "자원과 지속가능한 삶", "type": "mc", "q": "지열 발전에 대해 판의 경계가 아닌 '예외 지역'으로 꼽히는 두 곳은?", "choices": ["브라질, 캐나다", "영국, 독일", "케냐, 아이슬란드", "호주, 에스파냐"], "ans": 2, "exp": "지열은 주로 판의 경계에 많지만, 예외적으로 케냐(동아프리카 지구대)와 아이슬란드가 대표적입니다."}, {"id": "p4_18", "part": "자원과 지속가능한 삶", "type": "ox", "q": "1인당 에너지 소비량 역시 에너지 소비 총량 1위인 중국이 가장 많다.", "choices": ["O", "X"], "ans": 1, "exp": "X! 총량 1위는 중국이지만, 1인당 에너지 소비량은 미국·캐나다·북유럽·러시아가 훨씬 높습니다."}, {"id": "p4_19", "part": "자원과 지속가능한 삶", "type": "mc", "q": "화석 연료 중 '가채 연수'가 가장 짧은 것(약 48.8년)부터 긴 것 순서로 바른 것은?", "choices": ["천연가스 < 석유 < 석탄", "석유 < 천연가스 < 석탄", "석탄 < 석유 < 천연가스", "천연가스 < 석탄 < 석유"], "ans": 0, "exp": "천연가스(48.8년) < 석유(53.5년) < 석탄(139.0년) 순입니다."}, {"id": "p4_20", "part": "자원과 지속가능한 삶", "type": "mc", "q": "영국과 아르헨티나 사이에 '석유'를 둘러싼 분쟁이 있는 지역은?", "choices": ["북극해", "센카쿠 열도", "남중국해", "포클랜드 제도"], "ans": 3, "exp": "포클랜드 제도는 영국·아르헨티나의 석유 분쟁 지역입니다. (센카쿠=일·중·대만, 남중국해=중국·동남아, 북극해=러·미·캐·덴·노)"}];
+
+const PARTS = [
+  { id: "all", label: "전체 80" },
+  { id: "윤리·평화·통일", label: "⚖️ 윤리·통일" },
+  { id: "경제 체제·자본주의·선택", label: "💰 경제·선택" },
+  { id: "시장실패·금융·무역", label: "📊 시장·금융·무역" },
+  { id: "자원과 지속가능한 삶", label: "🌍 자원·지리" },
+  { id: "wrong", label: "❌ 오답만" },
+  { id: "star", label: "★ 찜만" }
+];
+
+let activePart = sessionStorage.getItem("sq_part") || "all";
+let shuffleOn = sessionStorage.getItem("sq_shuffle") === "1";
+let oxOnly = sessionStorage.getItem("sq_ox") === "1";
+let curIdx = parseInt(sessionStorage.getItem("sq_idx") || "0", 10) || 0;
+let list = [];
+
+function getAns(id) {
+  const v = localStorage.getItem("sq_a_" + id);
+  return v === null ? null : parseInt(v, 10);
+}
+function setAns(id, val) {
+  localStorage.setItem("sq_a_" + id, String(val));
+}
+function isWrong(id) {
+  return localStorage.getItem("sq_w_" + id) === "1";
+}
+function setWrong(id, flag) {
+  if (flag) localStorage.setItem("sq_w_" + id, "1");
+  else localStorage.removeItem("sq_w_" + id);
+}
+function isStar(id) {
+  return localStorage.getItem("sq_s_" + id) === "1";
+}
+function toggleStar(id) {
+  if (isStar(id)) localStorage.removeItem("sq_s_" + id);
+  else localStorage.setItem("sq_s_" + id, "1");
+}
+
+function buildList() {
+  let arr = QUESTIONS.filter(q => {
+    if (oxOnly && q.type !== "ox") return false;
+    if (activePart === "all") return true;
+    if (activePart === "wrong") return isWrong(q.id);
+    if (activePart === "star") return isStar(q.id);
+    return q.part === activePart;
+  });
+  if (shuffleOn) {
+    arr = [...arr];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+  }
+  list = arr;
+  if (curIdx >= list.length) curIdx = 0;
+}
+
+function renderFilters() {
+  const wrap = document.getElementById("filters");
+  wrap.innerHTML = "";
+  const wrongCnt = QUESTIONS.filter(q => isWrong(q.id)).length;
+  const starCnt = QUESTIONS.filter(q => isStar(q.id)).length;
+  PARTS.forEach(p => {
+    const btn = document.createElement("button");
+    btn.className = "chip" + (p.id === "wrong" ? " wrong-chip" : "") + (activePart === p.id ? " active" : "");
+    let label = p.label;
+    if (p.id === "wrong") label += ` (${wrongCnt})`;
+    if (p.id === "star") label += ` (${starCnt})`;
+    btn.textContent = label;
+    btn.onclick = () => {
+      activePart = p.id;
+      sessionStorage.setItem("sq_part", activePart);
+      curIdx = 0;
+      sessionStorage.setItem("sq_idx", "0");
+      buildList();
+      renderAll();
+    };
+    wrap.appendChild(btn);
+  });
+}
+
+function renderStats() {
+  let solved = 0, correct = 0, wrong = 0;
+  QUESTIONS.forEach(q => {
+    const a = getAns(q.id);
+    if (a !== null) {
+      solved++;
+      if (a === q.ans) correct++;
+      else wrong++;
+    }
+  });
+  document.getElementById("scorePill").innerHTML =
+    `<span class="g">${correct}</span>맞음 · <span class="b">${wrong}</span>틀림 / ${QUESTIONS.length}`;
+  const acc = solved ? Math.round((correct / solved) * 100) + "%" : "-";
+  document.getElementById("accLabel").textContent = `정답률 ${acc}`;
+}
+
+function renderCard() {
+  const card = document.getElementById("quizCard");
+  const prevBtn = document.getElementById("prevBtn");
+  const nextBtn = document.getElementById("nextBtn");
+  const progLabel = document.getElementById("progLabel");
+  const barFill = document.getElementById("barFill");
+
+  if (!list.length) {
+    card.innerHTML = `<div class="empty-state">이 조건에 해당하는 문제가 아직 없어요!<br>다른 단원을 선택해 보세요.</div>`;
+    progLabel.textContent = "0 / 0";
+    barFill.style.width = "0%";
+    prevBtn.disabled = true;
+    nextBtn.disabled = true;
+    return;
+  }
+
+  const q = list[curIdx];
+  const userAns = getAns(q.id);
+  const answered = userAns !== null;
+  const nums = ["①", "②", "③", "④"];
+
+  progLabel.textContent = `${curIdx + 1} / ${list.length}`;
+  barFill.style.width = `${Math.round(((curIdx + 1) / list.length) * 100)}%`;
+  prevBtn.disabled = curIdx === 0;
+  nextBtn.disabled = curIdx >= list.length - 1;
+
+  let choicesHtml = "";
+  q.choices.forEach((c, idx) => {
+    let cls = "choice-btn";
+    if (answered) {
+      if (idx === q.ans) cls += " correct";
+      else if (idx === userAns) cls += " wrong";
+    }
+    const prefix = q.type === "ox" ? "" : `<span class="choice-num">${nums[idx]}</span>`;
+    choicesHtml += `<button class="${cls}" data-idx="${idx}">${prefix}<span>${c}</span></button>`;
+  });
+
+  const isCorrect = answered && userAns === q.ans;
+  const expCls = answered ? ("exp-box show " + (isCorrect ? "good" : "bad")) : "exp-box";
+  const expTitle = isCorrect ? "⭕ 정답!" : "❌ 오답! 시험 포인트 확인";
+
+  card.innerHTML = `
+    <div class="q-meta">
+      <span class="q-badge">${q.part} · ${q.type === "ox" ? "O/X" : "객관식"}</span>
+      <button class="q-star ${isStar(q.id) ? "on" : ""}" id="starBtn">${isStar(q.id) ? "★" : "☆"}</button>
+    </div>
+    <p class="q-text">${q.q}</p>
+    <div class="choices ${q.type === "ox" ? "ox" : ""}">${choicesHtml}</div>
+    <div class="${expCls}">
+      <div class="exp-title">${expTitle}</div>
+      <div>${q.exp}</div>
+    </div>
+  `;
+
+  card.querySelectorAll(".choice-btn").forEach(btn => {
+    btn.onclick = () => {
+      const idx = parseInt(btn.dataset.idx, 10);
+      setAns(q.id, idx);
+      setWrong(q.id, idx !== q.ans);
+      renderAll();
+    };
+  });
+
+  document.getElementById("starBtn").onclick = () => {
+    toggleStar(q.id);
+    renderAll();
+  };
+}
+
+function renderToolbar() {
+  document.getElementById("shuffleBtn").classList.toggle("on", shuffleOn);
+  document.getElementById("oxOnlyBtn").classList.toggle("on", oxOnly);
+}
+
+function renderAll() {
+  renderFilters();
+  renderStats();
+  renderToolbar();
+  renderCard();
+}
+
+document.getElementById("prevBtn").onclick = () => {
+  if (curIdx > 0) {
+    curIdx--;
+    sessionStorage.setItem("sq_idx", String(curIdx));
+    renderCard();
+  }
+};
+document.getElementById("nextBtn").onclick = () => {
+  if (curIdx < list.length - 1) {
+    curIdx++;
+    sessionStorage.setItem("sq_idx", String(curIdx));
+    renderCard();
+  }
+};
+document.getElementById("shuffleBtn").onclick = () => {
+  shuffleOn = !shuffleOn;
+  sessionStorage.setItem("sq_shuffle", shuffleOn ? "1" : "0");
+  curIdx = 0;
+  sessionStorage.setItem("sq_idx", "0");
+  buildList();
+  renderAll();
+};
+document.getElementById("oxOnlyBtn").onclick = () => {
+  oxOnly = !oxOnly;
+  sessionStorage.setItem("sq_ox", oxOnly ? "1" : "0");
+  curIdx = 0;
+  sessionStorage.setItem("sq_idx", "0");
+  buildList();
+  renderAll();
+};
+document.getElementById("resetBtn").onclick = () => {
+  QUESTIONS.forEach(q => {
+    localStorage.removeItem("sq_a_" + q.id);
+    localStorage.removeItem("sq_w_" + q.id);
+  });
+  curIdx = 0;
+  sessionStorage.setItem("sq_idx", "0");
+  buildList();
+  renderAll();
+};
+
+buildList();
+renderAll();
+</script>
+</body>
+</html>
