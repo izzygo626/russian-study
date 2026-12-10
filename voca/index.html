@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>어휘끝 블랙 22~30과 · 영단어 & 유의어/반의어</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="어휘끝 블랙">
+<meta name="theme-color" content="#0C0C0D">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+:root{
+  --paper:#EDEAE3;
+  --card:#FFFFFF;
+  --card-2:#F6F3EC;
+  --ink:#12110F;
+  --ink-soft:#3A3733;
+  --muted:#7A7468;
+  --line:#DCD6C8;
+  --brass:#8A6A12;
+  --brass-2:#B08A2A;
+  --brass-soft:#F7EFD6;
+  --ant:#A23B31;
+  --ant-soft:#FBEBE8;
+  --ok:#256B4B;
+  --ok-soft:#E7F4EC;
+  --cover:#0C0C0D;
+  --cover-2:#171718;
+  --foil:#D9B45A;
+  --shadow:0 10px 30px rgba(28,24,16,.09);
+  --r:20px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#08090A;
+    --card:#141416;
+    --card-2:#1B1B1E;
+    --ink:#F1EEE6;
+    --ink-soft:#D6D2C7;
+    --muted:#948E81;
+    --line:#2A2A2D;
+    --brass:#DFBB6A;
+    --brass-2:#C9A24B;
+    --brass-soft:#282113;
+    --ant:#E9887D;
+    --ant-soft:#2B1817;
+    --ok:#5FD3A2;
+    --ok-soft:#10261D;
+    --cover:#000000;
+    --cover-2:#0F0F10;
+    --foil:#E3C279;
+    --shadow:0 12px 32px rgba(0,0,0,.5);
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);
+  font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;
+  line-height:1.45;-webkit-text-size-adjust:100%}
+body{min-height:100vh}
+.app{max-width:900px;margin:0 auto;padding:0 0 calc(28px + env(safe-area-inset-bottom))}
+
+/* ===== Cover (book head) ===== */
+.cover{position:relative;background:var(--cover);color:#F4F1E9;padding:calc(14px + env(safe-area-inset-top)) 18px 14px;
+  border-bottom:1px solid #2A2A2B;overflow:hidden}
+.cover:after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(115deg,rgba(217,180,90,.10),transparent 38%,transparent 62%,rgba(255,255,255,.05))}
+.cover-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;position:relative}
+.foil{display:block;font-family:'Barlow Condensed','Pretendard',sans-serif;font-size:11px;letter-spacing:.32em;
+  color:var(--foil);text-transform:uppercase;margin-bottom:3px}
+.cover h1{margin:0;font-size:19px;font-weight:800;letter-spacing:-.4px;line-height:1.2}
+.cover h1 span{color:var(--foil)}
+.cover-count{text-align:right;font-family:'JetBrains Mono',monospace;line-height:1;white-space:nowrap}
+.cover-count b{font-size:20px;color:#fff;font-weight:700}
+.cover-count span{font-size:11px;color:#8E897E}
+.cover-bar{position:relative;height:3px;background:#26262A;border-radius:99px;margin-top:11px;overflow:hidden}
+.cover-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8A6A12,var(--foil));border-radius:99px;transition:width .3s}
+.cover-meta{display:flex;justify-content:space-between;margin-top:6px;font-size:10.5px;color:#8E897E;font-family:'JetBrains Mono',monospace;letter-spacing:.02em}
+
+/* ===== Unit index tabs ===== */
+.scroller{display:flex;gap:6px;overflow-x:auto;padding:12px 18px 4px;scrollbar-width:none;min-width:0}
+.scroller::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;min-width:52px;padding:6px 9px 5px;border:1px solid var(--line);background:var(--card);
+  border-radius:10px;cursor:pointer;color:var(--ink);text-align:center;transition:background .15s,border-color .15s,transform .1s}
+.tab b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:19px;line-height:1.05;letter-spacing:.02em}
+.tab span{display:block;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);margin-top:1px}
+.tab:active{transform:scale(.97)}
+.tab.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.tab.on span{color:var(--paper);opacity:.62}
+.tab.flag{border-style:dashed}
+.tab.flag.on{background:var(--ant);border-color:var(--ant)}
+.tab.star.on{background:var(--brass);border-color:var(--brass);color:#fff}
+.tab.star.on span{color:#fff;opacity:.75}
+
+/* ===== Mode bar ===== */
+.modes{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin:10px 14px 12px;
+  border-bottom:1px solid var(--line);padding-bottom:0;min-width:0}
+.mode{border:0;background:transparent;padding:8px 2px 9px;color:var(--muted);cursor:pointer;
+  font-size:12px;font-weight:700;position:relative;letter-spacing:-.2px}
+.mode em{display:block;font-style:normal;font-family:'Barlow Condensed',sans-serif;font-size:9px;letter-spacing:.16em;opacity:.65;margin-bottom:1px}
+.mode.on{color:var(--ink)}
+.mode.on:after{content:"";position:absolute;left:14%;right:14%;bottom:-1px;height:2px;background:var(--brass)}
+
+/* ===== Shared bits ===== */
+.wrap{padding:0 16px}
+.subbar{display:flex;gap:6px;overflow-x:auto;padding:0 16px 10px;scrollbar-width:none;min-width:0}
+.subbar::-webkit-scrollbar{display:none}
+.pill{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink-soft);
+  padding:6px 12px;border-radius:99px;font-size:12.5px;font-weight:700;cursor:pointer}
+.pill.on{background:var(--brass-soft);border-color:var(--brass);color:var(--brass)}
+.pill:active{transform:scale(.98)}
+.study{max-width:640px;margin:0 auto}
+.tiny{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:.02em}
+.rowline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
+.ghost{border:1px solid var(--line);background:var(--card);color:var(--ink-soft);border-radius:10px;
+  padding:7px 11px;font-size:12px;font-weight:700;cursor:pointer}
+.ghost.on{background:var(--brass-soft);border-color:var(--brass);color:var(--brass)}
+.btn{width:100%;border:0;border-radius:14px;padding:14px;font-size:15px;font-weight:800;cursor:pointer;
+  background:var(--ink);color:var(--paper)}
+.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn:active{transform:scale(.99)}
+.empty{margin:16px 0;padding:34px 18px;text-align:center;color:var(--muted);background:var(--card);
+  border:1px dashed var(--line);border-radius:var(--r);font-size:13.5px}
+.empty b{display:block;color:var(--ink);font-size:15px;margin-bottom:6px}
+
+/* ===== Flash card ===== */
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--shadow);padding:16px 16px 14px 20px;min-height:326px;display:flex;flex-direction:column;
+  cursor:pointer;user-select:none;overflow:hidden}
+.card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;
+  background:linear-gradient(180deg,var(--brass-2),#6E5310 55%,var(--brass-2))}
+.card:active{transform:scale(.995)}
+.c-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.utag{font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--brass);background:var(--brass-soft);border:1px solid rgba(138,106,18,.25);
+  padding:4px 8px 3px;border-radius:7px;white-space:nowrap}
+.c-tools{display:flex;gap:6px;align-items:center}
+.iconbtn{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--card-2);
+  color:var(--ink-soft);font-size:14px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.iconbtn.star.on{background:var(--brass-soft);border-color:var(--brass);color:var(--brass)}
+.c-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  text-align:center;padding:18px 2px}
+.pos{font-family:'Pretendard',sans-serif;font-size:11px;letter-spacing:.18em;color:var(--muted)}
+.word{font-family:'Bodoni Moda','Hahmlet',Georgia,serif;font-size:42px;line-height:1.08;letter-spacing:-.4px;font-weight:400;
+  word-break:break-word}
+.word.mid{font-size:30px}
+.rule{width:54px;height:2px;background:var(--line);position:relative;border-radius:2px}
+.rule:after{content:"";position:absolute;left:50%;top:-3px;width:8px;height:8px;margin-left:-4px;background:var(--brass);
+  transform:rotate(45deg)}
+.mean{font-size:19px;font-weight:800;line-height:1.4;max-width:100%;color:var(--ink)}
+.mean .sep{color:var(--brass);font-weight:400;margin:0 4px}
+.hint{font-size:11.5px;color:var(--muted);font-family:'JetBrains Mono',monospace;letter-spacing:.02em;padding:0 6px}
+.tags{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;max-width:100%}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;border-radius:8px;
+  padding:4px 8px;line-height:1.25;border:1px solid transparent}
+.tag i{font-style:normal;font-family:'Barlow Condensed',sans-serif;font-size:9px;letter-spacing:.12em;opacity:.85}
+.tag small{font-weight:500;font-size:11px;opacity:.78}
+.tag.syn{background:var(--brass-soft);border-color:rgba(138,106,18,.35);color:var(--brass)}
+.tag.ant{background:var(--ant-soft);border-color:rgba(162,59,49,.3);color:var(--ant)}
+.tag.none{background:var(--card-2);color:var(--muted);border-color:var(--line);font-weight:600}
+.tag.syn small,.tag.ant small{color:inherit}
+.c-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:9px}
+.taphint{font-size:11.5px;color:var(--muted)}
+.judge{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
+.jbtn{border-radius:15px;padding:15px 10px;font-size:15px;font-weight:800;cursor:pointer;border:1.5px solid}
+.jbtn.u{background:var(--ant-soft);color:var(--ant);border-color:var(--ant)}
+.jbtn.k{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
+.jbtn:active{transform:scale(.98)}
+
+/* ===== Quiz ===== */
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);
+  padding:16px;position:relative;overflow:hidden}
+.qcard:before{content:"";position:absolute;left:0;right:0;top:0;height:3px;
+  background:linear-gradient(90deg,var(--brass),transparent 70%)}
+.qtype{font-family:'Barlow Condensed',sans-serif;font-size:10.5px;letter-spacing:.18em;color:var(--brass);
+  text-transform:uppercase;margin-bottom:2px}
+.qword{font-family:'Bodoni Moda','Hahmlet',Georgia,serif;font-size:35px;letter-spacing:-.4px;font-weight:400;text-align:center;
+  margin:14px 0 4px;word-break:break-word}
+.qsub{text-align:center;font-size:13px;color:var(--muted);margin-bottom:14px}
+.qsub b{color:var(--ink-soft);font-weight:700}
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:baseline;gap:8px;text-align:left;border:1.5px solid var(--line);background:var(--card);
+  color:var(--ink);padding:12px 13px;border-radius:13px;font-size:14.5px;font-weight:700;cursor:pointer;line-height:1.3}
+.opt span{font-weight:500;font-size:12px;color:var(--muted);margin-left:auto;text-align:right}
+.opt:active{transform:scale(.995)}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.opt.ok span{color:var(--ok)}
+.opt.bad{border-color:var(--ant);background:var(--ant-soft);color:var(--ant)}
+.opt.bad span{color:var(--ant)}
+.opt.mute{opacity:.55}
+.explain{margin-top:11px;border:1px solid var(--line);border-radius:13px;background:var(--card-2);padding:11px 12px}
+.exp-h{font-size:13.5px;font-weight:800;margin-bottom:2px}
+.exp-h b{font-family:'Bodoni Moda',serif;font-size:15.5px;letter-spacing:-.2px}
+.exp-h span{font-weight:600;color:var(--muted);font-size:12px;margin-left:5px}
+.exp-row{font-size:12.5px;color:var(--ink-soft);margin-top:4px;display:flex;gap:6px}
+.exp-row em{font-style:normal;font-family:'Barlow Condensed',sans-serif;font-size:9.5px;letter-spacing:.1em;
+  color:var(--brass);border:1px solid rgba(138,106,18,.3);border-radius:5px;padding:1px 4px;align-self:center;flex:0 0 auto}
+.exp-row em.r{color:var(--ant);border-color:rgba(162,59,49,.3)}
+.exp-row span{color:var(--muted);font-size:11.5px;margin-left:auto;text-align:right;max-width:48%}
+.scoreline{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+
+/* ===== Match ===== */
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.mcol{display:grid;gap:7px;align-content:start;min-width:0}
+.mtile{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:9px 8px;
+  font-size:12.5px;font-weight:700;min-height:54px;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;text-align:center;cursor:pointer;line-height:1.25;word-break:break-word}
+.mtile small{display:block;font-weight:500;font-size:10.5px;color:var(--muted);margin-top:2px}
+.mtile.sel{border-color:var(--brass);background:var(--brass-soft);color:var(--brass)}
+.mtile.sel small{color:var(--brass)}
+.mtile.done{opacity:.28;pointer-events:none;background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.mtile.err{border-color:var(--ant);background:var(--ant-soft);color:var(--ant)}
+.mtile.err small{color:var(--ant)}
+.mhead{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:11.5px;
+  color:var(--muted);margin-bottom:8px}
+
+/* ===== Spell ===== */
+.sinput{width:100%;padding:14px 15px;border-radius:13px;border:2px solid var(--line);background:var(--card-2);
+  color:var(--ink);font-size:17px;font-weight:700;outline:none;letter-spacing:.5px}
+.sinput:focus{border-color:var(--brass);background:var(--card)}
+.mask{text-align:center;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--muted);margin:6px 0 10px;
+  letter-spacing:.06em;word-break:break-word}
+.fb{min-height:22px;text-align:center;font-size:13px;font-weight:800;margin:8px 0}
+.fb.ok{color:var(--ok)} .fb.bad{color:var(--ant)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:8px}
+.three .ghost{padding:7px 4px;font-size:11.5px}
+
+/* ===== Word list ===== */
+.srch{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);
+  color:var(--ink);font-size:14px;outline:none;margin-bottom:10px}
+.srch:focus{border-color:var(--brass)}
+.ugroup{margin-bottom:14px}
+.uhead{display:flex;align-items:center;gap:8px;margin:0 0 7px;font-family:'Barlow Condensed',sans-serif;
+  font-size:12px;letter-spacing:.16em;color:var(--brass);text-transform:uppercase}
+.uhead:after{content:"";flex:1;height:1px;background:var(--line)}
+.item{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);
+  border-radius:12px;padding:10px 11px;margin-bottom:6px}
+.item.unk{border-left:3px solid var(--ant)}
+.item.kn{border-left:3px solid var(--ok)}
+.imain{min-width:0;flex:1}
+.ien{font-family:'Bodoni Moda','Hahmlet',Georgia,serif;font-size:17.5px;font-weight:500;letter-spacing:-.2px;line-height:1.2}
+.ien .p{font-family:'Barlow Condensed',sans-serif;font-size:9.5px;letter-spacing:.12em;color:var(--muted);margin-left:5px}
+.iko{font-size:12.5px;color:var(--ink-soft);margin-top:1px}
+.itags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.itags .tag{font-size:11px;padding:2px 6px}
+.iacts{display:flex;flex-direction:column;gap:5px;flex:0 0 auto}
+.sbtn{border:1px solid var(--line);background:var(--card-2);color:var(--muted);border-radius:8px;
+  padding:4px 7px;font-size:11px;font-weight:800;cursor:pointer;min-width:34px}
+.sbtn.on{color:var(--brass);border-color:var(--brass);background:var(--brass-soft)}
+.sbtn.k{color:var(--ok);border-color:var(--ok);background:var(--ok-soft)}
+.sbtn.u{color:var(--ant);border-color:var(--ant);background:var(--ant-soft)}
+.legend{display:flex;gap:10px;font-size:11px;color:var(--muted);margin:0 0 9px 2px;flex-wrap:wrap}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:middle}
+
+@media (min-width:820px){
+  .study{max-width:600px}
+  .word{font-size:46px}
+  .listgrid{display:grid;grid-template-columns:1fr;gap:0 14px;align-items:start}
+  .listgrid{grid-template-columns:1fr 1fr}
+  .cover{padding-left:26px;padding-right:26px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="cover">
+    <div class="cover-row">
+      <div>
+        <span class="foil">Voca Black · Units 22–30</span>
+        <h1>어휘끝 블랙 <span>22–30과</span></h1>
+      </div>
+      <div class="cover-count"><b id="hd-k">0</b><span> / 720</span></div>
+    </div>
+    <div class="cover-bar"><i id="hd-bar"></i></div>
+    <div class="cover-meta"><span id="hd-scope">전체 720단어</span><span id="hd-note">SYN 1,426 · ANT 721</span></div>
+  </header>
+
+  <div class="scroller" id="scope"></div>
+
+  <nav class="modes" id="modes">
+    <button class="mode on" data-mode="memo"><em>MEMO</em>암기</button>
+    <button class="mode" data-mode="syn"><em>SYN·ANT</em>유·반의어</button>
+    <button class="mode" data-mode="recall"><em>RECALL</em>리콜</button>
+    <button class="mode" data-mode="spell"><em>SPELL</em>스펠</button>
+    <button class="mode" data-mode="list"><em>LIST</em>단어장</button>
+  </nav>
+
+  <div id="subbar"></div>
+  <div class="wrap"><div id="view"></div></div>
+</div>
+
+<script>
+const DATA = {"title":"어휘끝 블랙 22~30과 · 영단어 & 유의어/반의어","units":[{"n":22,"tag":"re-","hint":"re- 다시·뒤로 · nov 새로운 · tain/ten 잡다·유지하다","count":79},{"n":23,"tag":"trans-","hint":"trans- 건너서·변화 · grad/gress 단계·걷다","count":88},{"n":24,"tag":"per-","hint":"per- 관통·완전히 · tele- 멀리 · mit/miss 보내다 · path 감정","count":86},{"n":25,"tag":"com-","hint":"com- 함께·완전히 · ply/plic 접다 · pel/puls 밀다·몰다","count":78},{"n":26,"tag":"con-","hint":"con- 함께·강조 · gen 낳다·종류","count":81},{"n":27,"tag":"co-","hint":"co- 함께 · syn- 함께 · chron 시간 · tempor 시간","count":82},{"n":28,"tag":"en-","hint":"en- 하게 하다 · auto- 스스로 · graph/gram 쓰다·그리다 · bio 생명","count":71},{"n":29,"tag":"bene-","hint":"bene- 좋은 · mal(e)- 나쁜 · mis- 잘못 · dic(t) 말하다","count":69},{"n":30,"tag":"mono-","hint":"mon(o)/un(i) 하나 · du/bi 둘 · ann 해(년) · ped 발","count":86}],"words":[{"id":"u22-01","u":22,"en":"recite","pos":"동","ko":"(시 등을) 암송하다, 낭독하다","syn":[["declaim","낭독하다"],["repeat","암송하다"]],"ant":[]},{"id":"u22-02","u":22,"en":"recitation","pos":"명","ko":"낭독; 설명","syn":[["declamation","낭독"],["reading","낭독"]],"ant":[]},{"id":"u22-03","u":22,"en":"reconcile","pos":"동","ko":"화해시키다; 조화시키다","syn":[["reunite","화해시키다"],["harmonize","조화시키다"]],"ant":[["alienate","소원하게 하다"],["estrange","멀어지게 하다"]]},{"id":"u22-04","u":22,"en":"reinforce","pos":"동","ko":"강화하다; 보강하다; 증원하다","syn":[["strengthen","강화하다"],["bolster","보강하다"]],"ant":[["weaken","약화시키다"],["undermine","약화시키다"]]},{"id":"u22-05","u":22,"en":"reinforcement","pos":"명","ko":"강화; (군대 등의) 증강 병력","syn":[["strengthening","강화"],["support","지원"]],"ant":[["weakening","약화"]]},{"id":"u22-06","u":22,"en":"reproduce","pos":"동","ko":"복사하다, 복제하다; 재생하다; 번식하다","syn":[["duplicate","복제하다"],["replicate","복제하다"]],"ant":[]},{"id":"u22-07","u":22,"en":"reproduction","pos":"명","ko":"복사, 복제; 재생; 번식","syn":[["duplication","복제"],["replication","복제"]],"ant":[]},{"id":"u22-08","u":22,"en":"resume","pos":"동","ko":"다시 시작하다, 재개되다","syn":[["restart","재개하다"],["continue","계속하다"]],"ant":[["suspend","중단하다"],["halt","멈추다"]]},{"id":"u22-09","u":22,"en":"resumption","pos":"명","ko":"재개","syn":[["restart","재개"],["continuation","계속"]],"ant":[["suspension","중단"]]},{"id":"u22-10","u":22,"en":"retrieve","pos":"동","ko":"되찾아오다, 회수하다; (정보를) 검색하다","syn":[["recover","되찾다"],["regain","되찾다"]],"ant":[["lose","잃다"]]},{"id":"u22-11","u":22,"en":"retrieval","pos":"명","ko":"회수","syn":[["recovery","회수"],["reclamation","되찾기"]],"ant":[["loss","상실"]]},{"id":"u22-12","u":22,"en":"recline","pos":"동","ko":"비스듬히 기대다, 비스듬히 눕다; (의자 등받이를) 뒤로 넘기다","syn":[["lean back","뒤로 기대다"],["lie back","뒤로 눕다"]],"ant":[["sit upright","곧게 앉다"]]},{"id":"u22-13","u":22,"en":"redeem","pos":"동","ko":"(저당물을 돈을 주고) 되찾다; (주식, 상품권 등을) 현금(상품)으로 바꾸다; (결함 등을) 보완하다","syn":[["recover","되찾다"],["offset","상쇄하다"]],"ant":[["forfeit","상실하다"]]},{"id":"u22-14","u":22,"en":"reflex","pos":"명","ko":"반사 작용, 반사 운동","syn":[["automatic response","자동 반응"],["instinct","본능"]],"ant":[]},{"id":"u22-15","u":22,"en":"refund","pos":"동","ko":"환불하다","syn":[["repay","환불하다"],["reimburse","상환하다"]],"ant":[["charge","청구하다"]]},{"id":"u22-16","u":22,"en":"rehabilitate","pos":"동","ko":"회복시키다; 재활 치료를 하다","syn":[["restore","회복시키다"],["recover","회복하다"]],"ant":[["disable","무력하게 하다"]]},{"id":"u22-17","u":22,"en":"retreat","pos":"동","ko":"후퇴하다; 물러가다","syn":[["withdraw","물러나다"],["retire","물러나다"]],"ant":[["advance","전진하다"]]},{"id":"u22-18","u":22,"en":"retrograde","pos":"형","ko":"역행하는, 퇴보하는","syn":[["backward","뒤로 가는"],["regressive","퇴보적인"]],"ant":[["progressive","진보적인"]]},{"id":"u22-19","u":22,"en":"retrospect","pos":"명","ko":"회상, 회고","syn":[["hindsight","뒤돌아봄"],["review","회고"]],"ant":[["foresight","선견지명"]]},{"id":"u22-20","u":22,"en":"retrospective","pos":"형","ko":"회고하는; 소급 적용되는 (과거에까지 거슬러 올라가서 적용되는)","syn":[["backward-looking","회고적인"],["retroactive","소급하는"]],"ant":[["prospective","장래의"]]},{"id":"u22-21","u":22,"en":"renovate","pos":"동","ko":"(낡은 건물 등을) 수리하다, 보수하다; 혁신하다","syn":[["remodel","개조하다"],["refurbish","보수하다"]],"ant":[]},{"id":"u22-22","u":22,"en":"renovation","pos":"명","ko":"수리, 보수; 혁신","syn":[["remodeling","개조"],["refurbishment","보수"]],"ant":[]},{"id":"u22-23","u":22,"en":"novice","pos":"명","ko":"초보자","syn":[["beginner","초보자"],["amateur","아마추어"]],"ant":[["expert","전문가"],["veteran","베테랑"]]},{"id":"u22-24","u":22,"en":"nova","pos":"명","ko":"신성","syn":[["new star","새로 밝아진 별"]],"ant":[]},{"id":"u22-25","u":22,"en":"innovate","pos":"동","ko":"혁신하다; 획기적으로 하다","syn":[["reform","개혁하다"],["modernize","현대화하다"]],"ant":[["stagnate","정체하다"]]},{"id":"u22-26","u":22,"en":"innovation","pos":"명","ko":"혁신; 획기적인 것","syn":[["novelty","참신함"],["reform","개혁"]],"ant":[["stagnation","정체"]]},{"id":"u22-27","u":22,"en":"retain","pos":"동","ko":"(계속) 보유하다, 유지하다","syn":[["keep","유지하다"],["preserve","보존하다"]],"ant":[["relinquish","포기하다"],["lose","잃다"]]},{"id":"u22-28","u":22,"en":"retention","pos":"명","ko":"보유, 유지","syn":[["preservation","보존"],["maintenance","유지"]],"ant":[["loss","상실"]]},{"id":"u22-29","u":22,"en":"abstain","pos":"동","ko":"삼가다; (투표에서) 기권하다","syn":[["refrain","삼가다"],["forgo","포기하다"]],"ant":[["indulge","마음껏 하다"]]},{"id":"u22-30","u":22,"en":"contain","pos":"동","ko":"포함하다; (감정을) 억누르다; (안 좋은 일을) 방지하다","syn":[["include","포함하다"],["hold","담다"]],"ant":[["exclude","제외하다"]]},{"id":"u22-31","u":22,"en":"detain","pos":"동","ko":"(가지 못하게) 붙들다; 억류하다","syn":[["hold","붙들다"],["confine","구금하다"]],"ant":[["release","풀어주다"]]},{"id":"u22-32","u":22,"en":"detention","pos":"명","ko":"억류; 구금","syn":[["confinement","구금"],["custody","구류"]],"ant":[["release","석방"]]},{"id":"u22-33","u":22,"en":"sustain","pos":"동","ko":"지탱하다; 뒷받침하다; 지속하다","syn":[["support","지탱하다"],["maintain","유지하다"]],"ant":[["undermine","약화시키다"]]},{"id":"u22-34","u":22,"en":"sustainable","pos":"형","ko":"지속 가능한; 오랫동안 유지 가능한","syn":[["viable","유지 가능한"],["renewable","지속 가능한"]],"ant":[["unsustainable","지속 불가능한"]]},{"id":"u22-35","u":22,"en":"obtain","pos":"동","ko":"(노력 끝에) 얻다","syn":[["acquire","획득하다"],["gain","얻다"]],"ant":[["lose","잃다"]]},{"id":"u22-36","u":22,"en":"content","pos":"형","ko":"만족하는","syn":[["satisfied","만족한"],["pleased","만족한"]],"ant":[["dissatisfied","불만인"]]},{"id":"u22-37","u":22,"en":"reduce","pos":"동","ko":"(크기·양 등을) 줄이다, 축소하다; (간단하게) 정리하다; 바꾸다; (가격을) 낮추다, 할인하다","syn":[["decrease","줄이다"],["lower","낮추다"]],"ant":[["increase","늘리다"],["expand","확대하다"]]},{"id":"u22-38","u":22,"en":"novel","pos":"형","ko":"새로운, 참신한, 신기한","syn":[["new","새로운"],["original","독창적인"]],"ant":[["familiar","익숙한"],["conventional","관습적인"]]},{"id":"u22-39","u":22,"en":"reflect","pos":"동","ko":"(빛 등을) 반사하다; (거울 등에 이미지를) 비추다; (속성·태도·감정을) 나타내다, 반영하다; 반성하다; 깊이 생각하다","syn":[["mirror","비추다"],["ponder","숙고하다"]],"ant":[]},{"id":"u22-40","u":22,"en":"get on with","pos":"동","ko":"~와 함께 계속하다; 계속하다","syn":[["continue","계속하다"],["proceed with","계속 진행하다"]],"ant":[["interrupt","중단하다"]]},{"id":"u22-41","u":22,"en":"go on","pos":"동","ko":"계속 가다; 계속하다","syn":[["continue","계속하다"],["carry on","계속하다"]],"ant":[["stop","멈추다"]]},{"id":"u22-42","u":22,"en":"hang on","pos":"동","ko":"~에 단단히 매달리다; 고수하다; 끊지 말고 기다려","syn":[["hold on","붙들다"],["persist","고수하다"]],"ant":[["let go","놓아주다"]]},{"id":"u22-43","u":22,"en":"hit on","pos":"동","ko":"~에 부딪히다, ~에 맞닥뜨리다; 떠오르다; 발견하다","syn":[["come up with","떠올리다"],["stumble on","우연히 발견하다"]],"ant":[]},{"id":"u22-44","u":22,"en":"hold on","pos":"동","ko":"계속 붙들고 있다, 단단히 붙들고 있다; (시간을) 붙들고 있다; 기다리다","syn":[["grab","붙들다"],["wait","기다리다"]],"ant":[["let go","놓다"]]},{"id":"u22-45","u":22,"en":"let on","pos":"동","ko":"말하다","syn":[["reveal","말하다"],["disclose","누설하다"]],"ant":[["conceal","숨기다"]]},{"id":"u22-46","u":22,"en":"live on","pos":"동","ko":"~에 의존하여 살다; 주식으로 하다","syn":[["subsist on","~로 살아가다"],["survive on","~로 연명하다"]],"ant":[]},{"id":"u22-47","u":22,"en":"adore","pos":"동","ko":"흠모하다; 아주 좋아하다","syn":[["worship","흠모하다"],["love","사랑하다"]],"ant":[["detest","혐오하다"],["loathe","몹시 싫어하다"]]},{"id":"u22-48","u":22,"en":"adorable","pos":"형","ko":"사랑스러운","syn":[["lovable","사랑스러운"],["cute","귀여운"]],"ant":[["hateful","혐오스러운"]]},{"id":"u22-49","u":22,"en":"cherish","pos":"동","ko":"소중히 여기다","syn":[["treasure","소중히 여기다"],["value","가치 있게 여기다"]],"ant":[["neglect","소홀히 하다"]]},{"id":"u22-50","u":22,"en":"esteem","pos":"명","ko":"(대단한) 존경","syn":[["respect","존경"],["admiration","존경심"]],"ant":[["contempt","경멸"]]},{"id":"u22-51","u":22,"en":"emulate","pos":"동","ko":"(흠모하여) 모방하다","syn":[["imitate","모방하다"],["mimic","따라 하다"]],"ant":[]},{"id":"u22-52","u":22,"en":"enchant","pos":"동","ko":"매혹하다; 마법을 걸다","syn":[["captivate","매혹하다"],["charm","매료시키다"]],"ant":[["repel","혐오감을 주다"]]},{"id":"u22-53","u":22,"en":"endear","pos":"동","ko":"사랑받게 하다","syn":[["charm","매료시키다"],["attach","정을 붙게 하다"]],"ant":[["alienate","멀어지게 하다"]]},{"id":"u22-54","u":22,"en":"endearment","pos":"명","ko":"애정을 담은 말(표현)","syn":[["term of affection","애칭"],["pet name","애칭"]],"ant":[]},{"id":"u22-55","u":22,"en":"idol","pos":"명","ko":"우상","syn":[["hero","영웅"],["icon","우상"]],"ant":[]},{"id":"u22-56","u":22,"en":"idolize","pos":"동","ko":"우상화 하다; 숭배하다","syn":[["worship","숭배하다"],["adore","흠모하다"]],"ant":[["despise","경멸하다"]]},{"id":"u22-57","u":22,"en":"nostalgic","pos":"형","ko":"향수의, 향수를 불러일으키는","syn":[["wistful","그리워하는"],["sentimental","감상적인"]],"ant":[]},{"id":"u22-58","u":22,"en":"nostalgia","pos":"명","ko":"향수","syn":[["longing","그리움"],["yearning","동경"]],"ant":[]},{"id":"u22-59","u":22,"en":"lure","pos":"명","ko":"매력, 미끼","syn":[["tempt","유혹하다"],["entice","꾀다"]],"ant":[["repel","물리치다"]]},{"id":"u22-60","u":22,"en":"averse","pos":"형","ko":"(~을) 싫어하는, 반대하는","syn":[["opposed","반대하는"],["reluctant","꺼리는"]],"ant":[["eager","열망하는"],["willing","기꺼운"]]},{"id":"u22-61","u":22,"en":"disgusted","pos":"형","ko":"역겨워하는","syn":[["revolted","역겨워하는"],["sickened","메스꺼워하는"]],"ant":[["pleased","기뻐하는"]]},{"id":"u22-62","u":22,"en":"disgusting","pos":"형","ko":"역겨운","syn":[["revolting","역겨운"],["repulsive","혐오스러운"]],"ant":[["delightful","즐거운"]]},{"id":"u22-63","u":22,"en":"hideous","pos":"형","ko":"흉측한, 끔찍한","syn":[["gruesome","끔찍한"],["ugly","추한"]],"ant":[["beautiful","아름다운"]]},{"id":"u22-64","u":22,"en":"hateful","pos":"형","ko":"혐오스러운","syn":[["detestable","혐오스러운"],["odious","역겨운"]],"ant":[["lovable","사랑스러운"]]},{"id":"u22-65","u":22,"en":"hatred","pos":"명","ko":"증오(감), 혐오(감)","syn":[["hate","증오"],["loathing","혐오"]],"ant":[["love","사랑"]]},{"id":"u22-66","u":22,"en":"irritated","pos":"형","ko":"짜증이 난; (몸에) 염증이 난","syn":[["annoyed","짜증난"],["vexed","성난"]],"ant":[["calm","차분한"]]},{"id":"u22-67","u":22,"en":"reluctant","pos":"형","ko":"꺼리는, 마지못한","syn":[["unwilling","꺼리는"],["hesitant","주저하는"]],"ant":[["willing","기꺼운"],["eager","열망하는"]]},{"id":"u22-68","u":22,"en":"reluctantly","pos":"부","ko":"마지못해서","syn":[["unwillingly","마지못해"],["grudgingly","마지못해"]],"ant":[["willingly","기꺼이"]]},{"id":"u22-69","u":22,"en":"compassionate","pos":"형","ko":"연민 어린, 동정하는","syn":[["sympathetic","동정적인"],["caring","배려하는"]],"ant":[["indifferent","무관심한"],["ruthless","무자비한"]]},{"id":"u22-70","u":22,"en":"miserable","pos":"형","ko":"비참한","syn":[["wretched","비참한"],["unhappy","불행한"]],"ant":[["happy","행복한"]]},{"id":"u22-71","u":22,"en":"misery","pos":"명","ko":"비참(함); (심신의) 고통","syn":[["wretchedness","비참"],["suffering","고통"]],"ant":[["joy","기쁨"]]},{"id":"u22-72","u":22,"en":"deplorable","pos":"형","ko":"한탄스러운; 비참한","syn":[["lamentable","한탄스러운"],["wretched","비참한"]],"ant":[["admirable","칭찬할 만한"]]},{"id":"u22-73","u":22,"en":"ambivalent","pos":"형","ko":"반대 감정이 병존하는","syn":[["conflicted","갈등하는"],["undecided","결정 못 한"]],"ant":[["certain","확신하는"]]},{"id":"u22-74","u":22,"en":"burdensome","pos":"형","ko":"부담스러운; 힘든","syn":[["onerous","부담스러운"],["troublesome","성가신"]],"ant":[["light","가벼운"]]},{"id":"u22-75","u":22,"en":"gratitude","pos":"명","ko":"고마움; 감사","syn":[["thankfulness","감사"],["appreciation","감사"]],"ant":[["ingratitude","은혜를 모름"]]},{"id":"u22-76","u":22,"en":"gloomy","pos":"형","ko":"음울한, 어두운; (표정이) 우울한","syn":[["dark","어두운"],["melancholy","우울한"]],"ant":[["bright","밝은"],["cheerful","쾌활한"]]},{"id":"u22-77","u":22,"en":"gloom","pos":"명","ko":"어두침침한; 우울","syn":[["darkness","어둠"],["melancholy","우울"]],"ant":[["brightness","밝음"]]},{"id":"u22-78","u":22,"en":"solitary","pos":"형","ko":"혼자의; 외로운; 외딴","syn":[["lone","혼자인"],["isolated","고립된"]],"ant":[["accompanied","동반된"]]},{"id":"u22-79","u":22,"en":"solitude","pos":"명","ko":"(편안한) 고독","syn":[["isolation","고립"],["seclusion","은둔"]],"ant":[["company","함께 있음"]]},{"id":"u23-01","u":23,"en":"transient","pos":"형","ko":"일시적인; 잠깐 머무르는","syn":[["temporary","일시적인"],["fleeting","덧없는"]],"ant":[["permanent","영구적인"],["lasting","오래가는"]]},{"id":"u23-02","u":23,"en":"transit","pos":"명","ko":"수송; (다른 곳으로 가기 위한) 환승","syn":[["transport","수송"],["passage","통과"]],"ant":[]},{"id":"u23-03","u":23,"en":"transition","pos":"명","ko":"(다른 상태로의) 변화, 이행","syn":[["shift","전환"],["changeover","전환"]],"ant":[]},{"id":"u23-04","u":23,"en":"transitional","pos":"형","ko":"변천하는; 과도기의","syn":[["intermediate","중간 단계의"],["provisional","임시의"]],"ant":[["final","최종의"]]},{"id":"u23-05","u":23,"en":"transaction","pos":"명","ko":"처리; 거래, 매매","syn":[["deal","거래"],["exchange","교환"]],"ant":[]},{"id":"u23-06","u":23,"en":"transcend","pos":"동","ko":"초월하다; 능가하다","syn":[["surpass","능가하다"],["exceed","넘어서다"]],"ant":[["fall short","미치지 못하다"]]},{"id":"u23-07","u":23,"en":"transcendence","pos":"명","ko":"초월(성), 탁월","syn":[["superiority","탁월함"],["excellence","뛰어남"]],"ant":[["inferiority","열등함"]]},{"id":"u23-08","u":23,"en":"transcendental","pos":"형","ko":"초월적인; 탁월한","syn":[["otherworldly","초월적인"],["sublime","숭고한"]],"ant":[]},{"id":"u23-09","u":23,"en":"transform","pos":"동","ko":"변형시키다; (더 좋게) 완전히 바꿔 놓다","syn":[["convert","바꾸다"],["revamp","새롭게 바꾸다"]],"ant":[["preserve","그대로 두다"]]},{"id":"u23-10","u":23,"en":"transformation","pos":"명","ko":"(완전한) 변화, 변신","syn":[["conversion","전환"],["metamorphosis","변형"]],"ant":[]},{"id":"u23-11","u":23,"en":"transfuse","pos":"동","ko":"수혈하다; (액체를) 주입하다; (사상 등을) 불어넣다","syn":[["infuse","주입하다"],["instill","불어넣다"]],"ant":[]},{"id":"u23-12","u":23,"en":"transfusion","pos":"명","ko":"수혈; (추가 자금의) 투입","syn":[["infusion","주입"],["transfer","이송"]],"ant":[]},{"id":"u23-13","u":23,"en":"transparent","pos":"형","ko":"투명한; 알기 쉬운, 명료한","syn":[["clear","투명한"],["lucid","명료한"]],"ant":[["opaque","불투명한"],["obscure","모호한"]]},{"id":"u23-14","u":23,"en":"transplant","pos":"동","ko":"(식물을) 옮겨 심다; 이식하다","syn":[["relocate","옮기다"],["transfer","이식하다"]],"ant":[]},{"id":"u23-15","u":23,"en":"transcontinental","pos":"형","ko":"대륙 횡단의","syn":[["cross-country","대륙을 가로지르는"]],"ant":[]},{"id":"u23-16","u":23,"en":"transgenics","pos":"명","ko":"유전자 이식(학)","syn":[["genetic engineering","유전공학"]],"ant":[]},{"id":"u23-17","u":23,"en":"transgenic","pos":"형","ko":"(식물·동물이) 이식 유전자를 가진","syn":[["genetically modified","유전자 변형된"]],"ant":[]},{"id":"u23-18","u":23,"en":"transgress","pos":"동","ko":"(도덕적·법적 한계를) 넘어서다, 벗어나다","syn":[["violate","위반하다"],["breach","어기다"]],"ant":[["obey","따르다"],["comply","준수하다"]]},{"id":"u23-19","u":23,"en":"transgression","pos":"명","ko":"위반, 범죄; (종교·도덕적) 죄","syn":[["violation","위반"],["offense","위법"]],"ant":[["obedience","복종"]]},{"id":"u23-20","u":23,"en":"grade","pos":"명","ko":"등급; 성적; 학년","syn":[["level","등급"],["rank","등급"]],"ant":[]},{"id":"u23-21","u":23,"en":"gradation","pos":"명","ko":"단계적 차이, 점진적 변화","syn":[["shading","단계적 변화"],["progression","단계적 진행"]],"ant":[]},{"id":"u23-22","u":23,"en":"gradual","pos":"형","ko":"점진적인","syn":[["progressive","점진적인"],["step-by-step","단계적인"]],"ant":[["sudden","갑작스러운"],["abrupt","돌연한"]]},{"id":"u23-23","u":23,"en":"gradually","pos":"부","ko":"서서히","syn":[["slowly","서서히"],["steadily","꾸준히"]],"ant":[["suddenly","갑자기"]]},{"id":"u23-24","u":23,"en":"degrade","pos":"동","ko":"비하하다; 강등시키다; (질적으로) 저하하다; (화학적으로) 분해하다","syn":[["demote","강등하다"],["debase","격하시키다"]],"ant":[["upgrade","승진시키다"],["elevate","높이다"]]},{"id":"u23-25","u":23,"en":"degradation","pos":"명","ko":"비하; 강등; 저하; (화학적) 분해","syn":[["decline","저하"],["deterioration","악화"]],"ant":[["improvement","향상"]]},{"id":"u23-26","u":23,"en":"biodegradable","pos":"형","ko":"생분해될 수 있는, (미생물에 의해 분해될 수 있는)","syn":[["decomposable","분해 가능한"],["eco-friendly","친환경적인"]],"ant":[["nonbiodegradable","생분해되지 않는"]]},{"id":"u23-27","u":23,"en":"nonbiodegradable","pos":"형","ko":"생분해성이 아닌","syn":[["non-decomposable","분해되지 않는"]],"ant":[["biodegradable","생분해성의"]]},{"id":"u23-28","u":23,"en":"aggress","pos":"동","ko":"공격하다; 시비를 걸다","syn":[["attack","공격하다"],["assault","습격하다"]],"ant":[["defend","방어하다"]]},{"id":"u23-29","u":23,"en":"aggressive","pos":"형","ko":"공격적인; 진취적인, 적극적인","syn":[["hostile","적대적인"],["assertive","적극적인"]],"ant":[["peaceful","평화로운"],["passive","소극적인"]]},{"id":"u23-30","u":23,"en":"aggression","pos":"명","ko":"공격","syn":[["attack","공격"],["hostility","적의"]],"ant":[["defense","방어"]]},{"id":"u23-31","u":23,"en":"aggressor","pos":"명","ko":"(먼저) 공격을 한 사람, 침략을 한 국가","syn":[["attacker","공격자"],["invader","침략자"]],"ant":[["victim","피해자"]]},{"id":"u23-32","u":23,"en":"progress","pos":"동","ko":"(앞으로) 나아가다; 진보하다","syn":[["advance","전진하다"],["improve","향상되다"]],"ant":[["regress","퇴보하다"],["decline","쇠퇴하다"]]},{"id":"u23-33","u":23,"en":"progression","pos":"명","ko":"전진, 진보; 수열","syn":[["advance","진전"],["sequence","연속"]],"ant":[["regression","퇴행"]]},{"id":"u23-34","u":23,"en":"progressive","pos":"형","ko":"진보적인; 점진적인","syn":[["advanced","진보된"],["forward-looking","진보적인"]],"ant":[["conservative","보수적인"],["regressive","퇴보적인"]]},{"id":"u23-35","u":23,"en":"regress","pos":"동","ko":"퇴행하다, 퇴보하다","syn":[["decline","쇠퇴하다"],["deteriorate","악화되다"]],"ant":[["progress","진보하다"],["advance","전진하다"]]},{"id":"u23-36","u":23,"en":"regression","pos":"명","ko":"퇴행; 회귀","syn":[["decline","쇠퇴"],["relapse","되돌아감"]],"ant":[["progress","진보"]]},{"id":"u23-37","u":23,"en":"congress","pos":"명","ko":"의회, 국회; 회의","syn":[["parliament","국회"],["legislature","입법부"]],"ant":[]},{"id":"u23-38","u":23,"en":"ingredient","pos":"명","ko":"(요리) 재료, 성분; 구성 요소","syn":[["component","성분"],["element","요소"]],"ant":[]},{"id":"u23-39","u":23,"en":"degree","pos":"명","ko":"정도, (각도·온도 단위인) 도; 학위","syn":[["extent","정도"],["level","수준"]],"ant":[]},{"id":"u23-40","u":23,"en":"hold","pos":"동","ko":"(손에) 들다, 잡다; (어떤 상태·위치에) 유지하다; (지위에) 재직하다; (기록·타이틀 등을) 보유하다; (사람·사물을) 수용하다, 담다; (신념·의견 등을) 가지다; (회의 등을) 개최하다, 열다","syn":[["grasp","잡다"],["maintain","유지하다"]],"ant":[["release","놓아주다"],["drop","떨어뜨리다"]]},{"id":"u23-41","u":23,"en":"intelligence","pos":"명","ko":"지능; 지성; (기밀) 정보; 정보기관, 정보요원","syn":[["intellect","지성"],["information","정보"]],"ant":[["stupidity","우둔함"]]},{"id":"u23-42","u":23,"en":"issue","pos":"명","ko":"(걱정거리가 되는) 문제; 쟁점, 주제, 사안; 발표; (우표·동전·주식의) 발행(물); (정기 간행물의) 호","syn":[["problem","문제"],["topic","쟁점"]],"ant":[]},{"id":"u23-43","u":23,"en":"put on","pos":"동","ko":"~을 (몸에) 접촉하여 두다; 착용하다","syn":[["wear","입다"],["don","입다"]],"ant":[["take off","벗다"]]},{"id":"u23-44","u":23,"en":"take on","pos":"동","ko":"취해서 접하다; 떠맡다","syn":[["undertake","떠맡다"],["assume","맡다"]],"ant":[["give up","포기하다"]]},{"id":"u23-45","u":23,"en":"tell on","pos":"동","ko":"영향을 끼치다; 고자질하다","syn":[["inform on","고발하다"],["tattle","고자질하다"]],"ant":[]},{"id":"u23-46","u":23,"en":"turn on","pos":"동","ko":"돌려서 연결하다; 돕다","syn":[["switch on","켜다"],["activate","작동시키다"]],"ant":[["turn off","끄다"]]},{"id":"u23-47","u":23,"en":"try on","pos":"동","ko":"시험 삼아 (몸에) 접촉시키다; 입어보다","syn":[["test","시험해 보다"],["check the fit","치수를 확인하다"]],"ant":[]},{"id":"u23-48","u":23,"en":"wait on","pos":"동","ko":"~에 대해 기다리다, ~을 (돕기 위해) 기다리다; 돌보다","syn":[["serve","시중들다"],["attend","돌보다"]],"ant":[["neglect","소홀히 하다"]]},{"id":"u23-49","u":23,"en":"work on","pos":"동","ko":"~에 대하여 일하다; 작성하다; 노력하다","syn":[["labor at","작업하다"],["toil at","열심히 하다"]],"ant":[]},{"id":"u23-50","u":23,"en":"demeanor","pos":"명","ko":"처신, 품행; 태도","syn":[["manner","태도"],["conduct","행동"]],"ant":[]},{"id":"u23-51","u":23,"en":"hospitable","pos":"형","ko":"환대하는; 쾌적한","syn":[["welcoming","환영하는"],["friendly","친절한"]],"ant":[["hostile","적대적인"],["unwelcoming","쌀쌀맞은"]]},{"id":"u23-52","u":23,"en":"hospitality","pos":"명","ko":"환대; 접대","syn":[["warmth","따뜻한 환대"],["friendliness","친절"]],"ant":[["hostility","적의"]]},{"id":"u23-53","u":23,"en":"committed","pos":"형","ko":"헌신적인","syn":[["dedicated","헌신적인"],["devoted","충실한"]],"ant":[["indifferent","무관심한"],["uncommitted","헌신하지 않는"]]},{"id":"u23-54","u":23,"en":"candid","pos":"형","ko":"솔직한; (사진이) 자연스러운 모습 그대로 찍은","syn":[["frank","솔직한"],["honest","정직한"]],"ant":[["evasive","얼버무리는"],["insincere","불성실한"]]},{"id":"u23-55","u":23,"en":"candor","pos":"명","ko":"솔직함","syn":[["frankness","솔직함"],["honesty","정직"]],"ant":[["deceit","기만"]]},{"id":"u23-56","u":23,"en":"sincere","pos":"형","ko":"진실한","syn":[["genuine","진실한"],["heartfelt","진심의"]],"ant":[["insincere","거짓된"],["hypocritical","위선적인"]]},{"id":"u23-57","u":23,"en":"sincerity","pos":"명","ko":"진실, 성실","syn":[["honesty","정직"],["genuineness","진실성"]],"ant":[["insincerity","불성실"]]},{"id":"u23-58","u":23,"en":"exemplary","pos":"형","ko":"모범적인; (처벌이) 가혹한","syn":[["model","모범적인"],["ideal","이상적인"]],"ant":[["inferior","열등한"]]},{"id":"u23-59","u":23,"en":"loyal","pos":"형","ko":"충성스러운; (약속 등에) 충실한; 성실한","syn":[["faithful","충실한"],["devoted","헌신적인"]],"ant":[["disloyal","충성스럽지 않은"],["treacherous","배신하는"]]},{"id":"u23-60","u":23,"en":"loyalty","pos":"명","ko":"충실; 충성심","syn":[["faithfulness","충실"],["allegiance","충성"]],"ant":[["betrayal","배신"]]},{"id":"u23-61","u":23,"en":"meticulous","pos":"형","ko":"세심한, 꼼꼼한","syn":[["careful","세심한"],["thorough","철저한"]],"ant":[["careless","부주의한"],["sloppy","엉성한"]]},{"id":"u23-62","u":23,"en":"altruistic","pos":"형","ko":"이타적인","syn":[["selfless","이타적인"],["unselfish","사심 없는"]],"ant":[["selfish","이기적인"],["egotistic","자기중심의"]]},{"id":"u23-63","u":23,"en":"altruism","pos":"명","ko":"이타주의","syn":[["selflessness","이타심"]],"ant":[["selfishness","이기심"]]},{"id":"u23-64","u":23,"en":"tolerant","pos":"형","ko":"관대한; 내성이 있는","syn":[["lenient","관대한"],["open-minded","관용적인"]],"ant":[["intolerant","편협한"],["strict","엄격한"]]},{"id":"u23-65","u":23,"en":"tolerance","pos":"명","ko":"관용; 내성","syn":[["acceptance","수용"],["leniency","관대함"]],"ant":[["intolerance","편협"]]},{"id":"u23-66","u":23,"en":"merciful","pos":"형","ko":"자비로운","syn":[["lenient","자비로운"],["compassionate","인정 많은"]],"ant":[["cruel","잔인한"],["merciless","무자비한"]]},{"id":"u23-67","u":23,"en":"mercy","pos":"명","ko":"자비","syn":[["compassion","자비"],["clemency","관용"]],"ant":[["cruelty","잔인함"]]},{"id":"u23-68","u":23,"en":"leisurely","pos":"형","ko":"여유로운, 느긋한","syn":[["unhurried","서두르지 않는"],["relaxed","느긋한"]],"ant":[["hurried","서두르는"]]},{"id":"u23-69","u":23,"en":"docile","pos":"형","ko":"유순한, 온순한","syn":[["obedient","순종적인"],["submissive","순종적인"]],"ant":[["stubborn","완고한"],["defiant","반항적인"]]},{"id":"u23-70","u":23,"en":"spontaneous","pos":"형","ko":"자발적인; 저절로 일어나는; 즉흥적인","syn":[["unplanned","계획 없는"],["voluntary","자발적인"]],"ant":[["planned","계획된"],["deliberate","의도적인"]]},{"id":"u23-71","u":23,"en":"spontaneity","pos":"명","ko":"자발적임; 자연스러움, 자연 발생","syn":[["naturalness","자연스러움"],["impulse","충동적임"]],"ant":[["deliberation","의도적 숙고"]]},{"id":"u23-72","u":23,"en":"bold","pos":"형","ko":"대담한, 용감한; (윤곽선 글자체 등이) 굵은","syn":[["daring","대담한"],["brave","용감한"]],"ant":[["timid","소심한"],["cautious","조심스러운"]]},{"id":"u23-73","u":23,"en":"humble","pos":"형","ko":"겸손한; 미천한","syn":[["modest","겸손한"],["unassuming","겸손한"]],"ant":[["arrogant","오만한"],["proud","거만한"]]},{"id":"u23-74","u":23,"en":"decent","pos":"형","ko":"적절한; 품위 있는","syn":[["proper","적절한"],["respectable","품위 있는"]],"ant":[["improper","부적절한"],["indecent","품위 없는"]]},{"id":"u23-75","u":23,"en":"noble","pos":"형","ko":"귀족의; 고귀한","syn":[["aristocratic","귀족의"],["virtuous","고귀한"]],"ant":[["common","평민의"],["base","비열한"]]},{"id":"u23-76","u":23,"en":"nobility","pos":"명","ko":"귀족; 고귀함","syn":[["aristocracy","귀족"],["virtue","고귀함"]],"ant":[["baseness","비열함"]]},{"id":"u23-77","u":23,"en":"nobleman","pos":"명","ko":"귀족(인 사람)","syn":[["aristocrat","귀족"],["peer","귀족"]],"ant":[["commoner","평민"]]},{"id":"u23-78","u":23,"en":"sophisticated","pos":"형","ko":"세련된; (기계 등이) 정교한","syn":[["refined","세련된"],["complex","정교한"]],"ant":[["crude","조잡한"],["naive","순진한"]]},{"id":"u23-79","u":23,"en":"sophisticate","pos":"명","ko":"세련된 사람","syn":[["connoisseur","세련된 감식가"],["cosmopolite","세련된 도시인"]],"ant":[["novice","초보자"]]},{"id":"u23-80","u":23,"en":"sophistication","pos":"명","ko":"교양; 세련","syn":[["refinement","세련됨"],["elegance","우아함"]],"ant":[["crudeness","조잡함"]]},{"id":"u23-81","u":23,"en":"zealous","pos":"형","ko":"열성적인, 열렬한","syn":[["enthusiastic","열성적인"],["fervent","열렬한"]],"ant":[["indifferent","무관심한"],["apathetic","냉담한"]]},{"id":"u23-82","u":23,"en":"zeal","pos":"명","ko":"열성, 열의","syn":[["enthusiasm","열의"],["passion","열정"]],"ant":[["apathy","무관심"]]},{"id":"u23-83","u":23,"en":"strenuous","pos":"형","ko":"격렬한, 열렬한; 몹시 힘든","syn":[["arduous","몹시 힘든"],["vigorous","격렬한"]],"ant":[["easy","쉬운"],["effortless","힘들이지 않는"]]},{"id":"u23-84","u":23,"en":"agile","pos":"형","ko":"(동작이) 민첩한; (생각이) 기민한","syn":[["nimble","민첩한"],["quick","재빠른"]],"ant":[["clumsy","둔한"],["sluggish","느린"]]},{"id":"u23-85","u":23,"en":"agility","pos":"명","ko":"민첩함, 기민함","syn":[["nimbleness","민첩함"],["quickness","재빠름"]],"ant":[["clumsiness","둔함"]]},{"id":"u23-86","u":23,"en":"vibrant","pos":"형","ko":"진동하는; 활기찬","syn":[["lively","활기찬"],["energetic","활력 넘치는"]],"ant":[["dull","따분한"],["lifeless","활기 없는"]]},{"id":"u23-87","u":23,"en":"steady","pos":"형","ko":"(발달·전개 등이) 꾸준한; 변함없는, 한결같은","syn":[["constant","일정한"],["stable","안정된"]],"ant":[["unsteady","불안정한"],["erratic","변덕스러운"]]},{"id":"u23-88","u":23,"en":"steadiness","pos":"명","ko":"착실함; 끈기","syn":[["constancy","일정함"],["stability","안정"]],"ant":[["instability","불안정"]]},{"id":"u24-01","u":24,"en":"perpetual","pos":"형","ko":"(오랫동안) 끊임없이 계속되는","syn":[["endless","끝없는"],["constant","끊임없는"]],"ant":[["intermittent","간헐적인"],["temporary","일시적인"]]},{"id":"u24-02","u":24,"en":"perspire","pos":"동","ko":"땀을 흘리다","syn":[["sweat","땀 흘리다"]],"ant":[]},{"id":"u24-03","u":24,"en":"perspiration","pos":"명","ko":"땀(흘리기); 노력","syn":[["sweat","땀"],["moisture","땀기"]],"ant":[]},{"id":"u24-04","u":24,"en":"pervade","pos":"동","ko":"(구석구석) 스며들다, 만연하다","syn":[["permeate","스며들다"],["saturate","가득 채우다"]],"ant":[]},{"id":"u24-05","u":24,"en":"pervasive","pos":"형","ko":"(구석구석) 스며드는, 만연하는","syn":[["widespread","널리 퍼진"],["prevalent","만연한"]],"ant":[["rare","드문"],["limited","제한된"]]},{"id":"u24-06","u":24,"en":"telecommuting","pos":"명","ko":"(컴퓨터 등의 통신 시설을 이용하는) 재택근무","syn":[["remote work","원격 근무"],["working from home","재택근무"]],"ant":[["office work","사무실 근무"]]},{"id":"u24-07","u":24,"en":"telegraph","pos":"동","ko":"전보를 보내다","syn":[["wire","전보를 치다"],["cable","전보를 보내다"]],"ant":[]},{"id":"u24-08","u":24,"en":"telescope","pos":"명","ko":"망원경","syn":[["spyglass","망원경"]],"ant":[["microscope","현미경"]]},{"id":"u24-09","u":24,"en":"televise","pos":"동","ko":"텔레비전으로 방송하다","syn":[["broadcast","방송하다"],["air","방영하다"]],"ant":[]},{"id":"u24-10","u":24,"en":"permit","pos":"동","ko":"허락하다","syn":[["allow","허락하다"],["authorize","승인하다"]],"ant":[["forbid","금하다"],["prohibit","금지하다"]]},{"id":"u24-11","u":24,"en":"permission","pos":"명","ko":"허락","syn":[["consent","동의"],["authorization","승인"]],"ant":[["prohibition","금지"],["refusal","거절"]]},{"id":"u24-12","u":24,"en":"admit","pos":"동","ko":"(입학·입장을) 허가하다; (마지못해) 인정하다","syn":[["allow in","들여보내다"],["acknowledge","인정하다"]],"ant":[["deny","부인하다"],["exclude","배제하다"]]},{"id":"u24-13","u":24,"en":"admission","pos":"명","ko":"입장(료); 입학 (허가)","syn":[["entry","입장"],["acceptance","입학 허가"]],"ant":[["exclusion","배제"],["denial","부인"]]},{"id":"u24-14","u":24,"en":"admittedly","pos":"부","ko":"인정하건대","syn":[["certainly","확실히"],["granted","인정하건대"]],"ant":[]},{"id":"u24-15","u":24,"en":"dismiss","pos":"동","ko":"해산시키다; 해고하다; 묵살하다","syn":[["discharge","해고하다"],["reject","묵살하다"]],"ant":[["hire","고용하다"],["accept","받아들이다"]]},{"id":"u24-16","u":24,"en":"dismissal","pos":"명","ko":"해고; 묵살; (소송) 기각","syn":[["discharge","해고"],["rejection","묵살"]],"ant":[["employment","고용"],["acceptance","수용"]]},{"id":"u24-17","u":24,"en":"emit","pos":"동","ko":"(빛·열 등을) 방출하다, 배출하다","syn":[["discharge","배출하다"],["release","방출하다"]],"ant":[["absorb","흡수하다"]]},{"id":"u24-18","u":24,"en":"emission","pos":"명","ko":"(빛·열 등의) 발산; (대기 속의) 배출물","syn":[["discharge","배출"],["release","방출"]],"ant":[["absorption","흡수"]]},{"id":"u24-19","u":24,"en":"intermit","pos":"동","ko":"일시적으로 중단하다","syn":[["suspend","중단하다"],["pause","멈추다"]],"ant":[["continue","계속하다"]]},{"id":"u24-20","u":24,"en":"intermission","pos":"명","ko":"(연극·수업 등의) 중간 휴식 시간; 중지","syn":[["break","휴식"],["pause","중지"]],"ant":[["continuation","계속"]]},{"id":"u24-21","u":24,"en":"intermittent","pos":"형","ko":"간헐적인, 간간이 일어나는","syn":[["sporadic","산발적인"],["occasional","때때로의"]],"ant":[["constant","끊임없는"],["perpetual","계속되는"]]},{"id":"u24-22","u":24,"en":"omit","pos":"동","ko":"생략하다","syn":[["leave out","빠뜨리다"],["exclude","제외하다"]],"ant":[["include","포함하다"]]},{"id":"u24-23","u":24,"en":"omission","pos":"명","ko":"생략","syn":[["exclusion","제외"],["gap","빠진 부분"]],"ant":[["inclusion","포함"]]},{"id":"u24-24","u":24,"en":"remit","pos":"동","ko":"송금하다; 용서하다; (빚 등을) 면제하다; 완화하다","syn":[["send","송금하다"],["forgive","용서하다"]],"ant":[["punish","벌하다"]]},{"id":"u24-25","u":24,"en":"remittance","pos":"명","ko":"송금(액)","syn":[["payment","지급"],["transfer","송금"]],"ant":[]},{"id":"u24-26","u":24,"en":"submit","pos":"동","ko":"굴복하다; (보고서 등을) 제출하다","syn":[["yield","굴복하다"],["present","제출하다"]],"ant":[["resist","저항하다"],["withhold","내주지 않다"]]},{"id":"u24-27","u":24,"en":"submission","pos":"명","ko":"항복; 제출","syn":[["surrender","항복"],["presentation","제출"]],"ant":[["resistance","저항"]]},{"id":"u24-28","u":24,"en":"submissive","pos":"형","ko":"순종적인","syn":[["obedient","순종적인"],["docile","유순한"]],"ant":[["defiant","반항적인"],["assertive","적극적인"]]},{"id":"u24-29","u":24,"en":"transmit","pos":"동","ko":"전송하다; 전염시키다; (열·전기 등을) 전도하다","syn":[["send","보내다"],["convey","전달하다"]],"ant":[["receive","받다"]]},{"id":"u24-30","u":24,"en":"transmission","pos":"명","ko":"전송; 전염; 전도","syn":[["sending","전송"],["infection","전염"]],"ant":[["reception","수신"]]},{"id":"u24-31","u":24,"en":"telepathy","pos":"명","ko":"텔레파시","syn":[["mind reading","마음 읽기"],["thought transference","사고 전달"]],"ant":[]},{"id":"u24-32","u":24,"en":"sympathy","pos":"명","ko":"공감; 동정","syn":[["compassion","동정"],["pity","연민"]],"ant":[["apathy","무관심"],["indifference","냉담"]]},{"id":"u24-33","u":24,"en":"sympathize","pos":"동","ko":"공감하다; 동정하다","syn":[["commiserate","동정하다"],["relate","공감하다"]],"ant":[]},{"id":"u24-34","u":24,"en":"sympathetic","pos":"형","ko":"공감하는; 동정적인","syn":[["compassionate","동정적인"],["understanding","이해하는"]],"ant":[["indifferent","무관심한"],["unsympathetic","냉담한"]]},{"id":"u24-35","u":24,"en":"empathy","pos":"명","ko":"감정 이입, 공감","syn":[["understanding","이해"],["identification","동일시"]],"ant":[["indifference","무관심"]]},{"id":"u24-36","u":24,"en":"empathize","pos":"동","ko":"감정 이입하다, 공감하다","syn":[["relate to","공감하다"],["understand","이해하다"]],"ant":[]},{"id":"u24-37","u":24,"en":"empathic","pos":"형","ko":"감정 이입의","syn":[["understanding","공감하는"],["sensitive","감수성 있는"]],"ant":[["insensitive","둔감한"]]},{"id":"u24-38","u":24,"en":"antipathy","pos":"명","ko":"반감","syn":[["dislike","혐오"],["hostility","적의"]],"ant":[["sympathy","공감"],["affinity","친화감"]]},{"id":"u24-39","u":24,"en":"apathy","pos":"명","ko":"무관심; 냉담함","syn":[["indifference","무관심"],["unconcern","냉담"]],"ant":[["interest","관심"],["enthusiasm","열의"]]},{"id":"u24-40","u":24,"en":"apathetic","pos":"형","ko":"무관심한; 냉담한","syn":[["indifferent","무관심한"],["uncaring","냉담한"]],"ant":[["enthusiastic","열성적인"],["concerned","관심 있는"]]},{"id":"u24-41","u":24,"en":"pathetic","pos":"형","ko":"불쌍한; 비참한; 한심한","syn":[["pitiful","불쌍한"],["miserable","비참한"]],"ant":[["admirable","존경할 만한"]]},{"id":"u24-42","u":24,"en":"pathos","pos":"명","ko":"비애; 페이소스 (말·글·연극에서 연민을 자아내는 힘)","syn":[["sadness","슬픔"],["poignancy","애절함"]],"ant":[]},{"id":"u24-43","u":24,"en":"perspective","pos":"명","ko":"전망; 관점, 시각; 원근법; 원근감","syn":[["viewpoint","관점"],["outlook","전망"]],"ant":[]},{"id":"u24-44","u":24,"en":"yield","pos":"동","ko":"(수익·결과·농작물 등을) 생산하다, 산출하다; 굴복하다; (도로에서 다른 차에게) 양보하다","syn":[["produce","산출하다"],["surrender","굴복하다"]],"ant":[["resist","저항하다"],["withhold","주지 않다"]]},{"id":"u24-45","u":24,"en":"last","pos":"형","ko":"마지막의, 가장 최근의, 지난; 결코 ~할 것 같지 않은","syn":[["final","마지막의"],["latest","최근의"]],"ant":[["first","첫 번째의"]]},{"id":"u24-46","u":24,"en":"leave","pos":"동","ko":"(사람·장소에서) 떠나다; (살던 집·직장·학교 등을) 그만두다; ~한 상태로 계속 놓아두다; (어떤 결과를) 남기다; (일을 즉각 하지 않고) 미루다","syn":[["depart","떠나다"],["quit","그만두다"]],"ant":[["arrive","도착하다"],["stay","머물다"]]},{"id":"u24-47","u":24,"en":"be through","pos":"동","ko":"끝까지 한 상태이다; 끝내다","syn":[["be finished","끝나다"],["be done","끝나다"]],"ant":[["begin","시작하다"]]},{"id":"u24-48","u":24,"en":"browse through","pos":"동","ko":"처음부터 끝까지 둘러보다; 훑어보다","syn":[["skim","훑어보다"],["scan","훑어보다"]],"ant":[["study closely","꼼꼼히 읽다"]]},{"id":"u24-49","u":24,"en":"come through","pos":"동","ko":"~을 통과하여 오다; 뚫고 나오다","syn":[["emerge","나오다"],["survive","살아남다"]],"ant":[["fail","실패하다"]]},{"id":"u24-50","u":24,"en":"get through","pos":"동","ko":"~을 통과하여 나가다; 통과하다; 빠져 나가다","syn":[["pass","통과하다"],["finish","끝내다"]],"ant":[["fail","통과하지 못하다"]]},{"id":"u24-51","u":24,"en":"go through","pos":"동","ko":"처음부터 끝까지 가다; 길을 건너다; 경험하다; 자세히 살펴보다","syn":[["experience","경험하다"],["examine","검토하다"]],"ant":[]},{"id":"u24-52","u":24,"en":"look through","pos":"동","ko":"처음부터 끝까지 보다; 죽 살펴보다","syn":[["examine","살펴보다"],["scan","훑다"]],"ant":[]},{"id":"u24-53","u":24,"en":"cynical","pos":"형","ko":"냉소적인","syn":[["skeptical","회의적인"],["distrustful","불신하는"]],"ant":[["trusting","신뢰하는"],["idealistic","이상주의적인"]]},{"id":"u24-54","u":24,"en":"pessimistic","pos":"형","ko":"비관적인","syn":[["negative","부정적인"],["gloomy","비관적인"]],"ant":[["optimistic","낙관적인"]]},{"id":"u24-55","u":24,"en":"pessimist","pos":"명","ko":"비관주의자","syn":[["defeatist","패배주의자"],["doomsayer","비관론자"]],"ant":[["optimist","낙관주의자"]]},{"id":"u24-56","u":24,"en":"complacent","pos":"형","ko":"현실에 안주하는, 자기만족적인","syn":[["self-satisfied","자기만족적인"],["smug","스스로 만족하는"]],"ant":[["dissatisfied","불만스러운"]]},{"id":"u24-57","u":24,"en":"contemptuous","pos":"형","ko":"경멸하는","syn":[["scornful","경멸하는"],["disdainful","경멸하는"]],"ant":[["respectful","존경하는"]]},{"id":"u24-58","u":24,"en":"contempt","pos":"명","ko":"경멸, 멸시","syn":[["scorn","경멸"],["disdain","경멸"]],"ant":[["respect","존경"]]},{"id":"u24-59","u":24,"en":"sinister","pos":"형","ko":"사악한, 해로운; 불길한","syn":[["evil","사악한"],["ominous","불길한"]],"ant":[["benign","인자한"]]},{"id":"u24-60","u":24,"en":"wicked","pos":"형","ko":"못된, 사악한; 짓궂은","syn":[["evil","사악한"],["vicious","악독한"]],"ant":[["virtuous","선한"],["righteous","올바른"]]},{"id":"u24-61","u":24,"en":"brutal","pos":"형","ko":"잔인한, 잔혹한","syn":[["cruel","잔인한"],["savage","야만적인"]],"ant":[["gentle","온순한"],["humane","인도적인"]]},{"id":"u24-62","u":24,"en":"brutality","pos":"명","ko":"잔인성","syn":[["cruelty","잔인함"],["savagery","야만"]],"ant":[["kindness","친절"]]},{"id":"u24-63","u":24,"en":"ruthless","pos":"형","ko":"무자비한; 인정사정 없는","syn":[["merciless","무자비한"],["heartless","인정 없는"]],"ant":[["merciful","자비로운"],["compassionate","인정 많은"]]},{"id":"u24-64","u":24,"en":"relentless","pos":"형","ko":"냉혹한, 잔인한; 수그러들지 않는","syn":[["unrelenting","가차 없는"],["persistent","끈질긴"]],"ant":[["yielding","굴복하는"],["merciful","자비로운"]]},{"id":"u24-65","u":24,"en":"fierce","pos":"형","ko":"사나운, 맹렬한; (기상 조건이) 극심한","syn":[["ferocious","사나운"],["intense","맹렬한"]],"ant":[["gentle","온순한"],["mild","온화한"]]},{"id":"u24-66","u":24,"en":"egocentric","pos":"형","ko":"자기중심적인","syn":[["self-centered","자기중심의"],["selfish","이기적인"]],"ant":[["altruistic","이타적인"],["selfless","사심 없는"]]},{"id":"u24-67","u":24,"en":"stubborn","pos":"형","ko":"완고한, 고집스러운","syn":[["obstinate","완고한"],["headstrong","고집 센"]],"ant":[["flexible","유연한"],["docile","유순한"]]},{"id":"u24-68","u":24,"en":"picky","pos":"형","ko":"까다로운","syn":[["fussy","까다로운"],["choosy","까다로운"]],"ant":[["easygoing","무던한"]]},{"id":"u24-69","u":24,"en":"demanding","pos":"형","ko":"요구가 많은; (일이) 부담이 큰","syn":[["exacting","까다로운"],["taxing","부담이 큰"]],"ant":[["easy","쉬운"],["undemanding","요구가 적은"]]},{"id":"u24-70","u":24,"en":"fitful","pos":"형","ko":"발작적인; 변덕스러운","syn":[["intermittent","간헐적인"],["erratic","변덕스러운"]],"ant":[["steady","꾸준한"]]},{"id":"u24-71","u":24,"en":"stingy","pos":"형","ko":"인색한","syn":[["miserly","인색한"],["tightfisted","인색한"]],"ant":[["generous","관대한"],["liberal","후한"]]},{"id":"u24-72","u":24,"en":"solemn","pos":"형","ko":"(표정이) 근엄한; (행동 등이) 엄숙한","syn":[["serious","진지한"],["grave","엄숙한"]],"ant":[["cheerful","쾌활한"],["frivolous","경박한"]]},{"id":"u24-73","u":24,"en":"sluggish","pos":"형","ko":"느릿느릿한; 부진한","syn":[["slow","느린"],["lethargic","무기력한"]],"ant":[["brisk","활발한"],["energetic","활기찬"]]},{"id":"u24-74","u":24,"en":"stern","pos":"형","ko":"엄격한, 단호한","syn":[["strict","엄격한"],["severe","엄한"]],"ant":[["lenient","관대한"],["gentle","온화한"]]},{"id":"u24-75","u":24,"en":"coward","pos":"명","ko":"겁쟁이","syn":[["weakling","겁쟁이"],["scaredy-cat","겁쟁이"]],"ant":[["hero","영웅"],["brave person","용감한 사람"]]},{"id":"u24-76","u":24,"en":"cowardice","pos":"명","ko":"겁, 비겁","syn":[["timidity","소심함"],["spinelessness","비겁함"]],"ant":[["courage","용기"],["bravery","용감함"]]},{"id":"u24-77","u":24,"en":"cowardly","pos":"형","ko":"겁많은","syn":[["timid","겁 많은"],["spineless","비겁한"]],"ant":[["brave","용감한"],["courageous","용기 있는"]]},{"id":"u24-78","u":24,"en":"daunt","pos":"동","ko":"겁먹게 하다, 기죽게 하다","syn":[["intimidate","위협하다"],["discourage","낙담시키다"]],"ant":[["encourage","격려하다"]]},{"id":"u24-79","u":24,"en":"timid","pos":"형","ko":"소심한, 자신감이 없는","syn":[["shy","수줍은"],["fearful","겁 많은"]],"ant":[["bold","대담한"],["confident","자신감 있는"]]},{"id":"u24-80","u":24,"en":"hesitant","pos":"형","ko":"주저하는","syn":[["reluctant","꺼리는"],["unsure","확신 없는"]],"ant":[["decisive","결단력 있는"]]},{"id":"u24-81","u":24,"en":"hesitate","pos":"동","ko":"주저하다, 망설이다","syn":[["waver","망설이다"],["pause","주저하다"]],"ant":[["decide","결정하다"],["proceed","진행하다"]]},{"id":"u24-82","u":24,"en":"hesitation","pos":"명","ko":"주저, 망설임","syn":[["reluctance","꺼림"],["indecision","우유부단"]],"ant":[["certainty","확신"]]},{"id":"u24-83","u":24,"en":"indecisive","pos":"형","ko":"우유부단한; (결과가) 뚜렷하지 않은","syn":[["hesitant","결정 못 하는"],["wavering","흔들리는"]],"ant":[["decisive","결단력 있는"]]},{"id":"u24-84","u":24,"en":"indecision","pos":"명","ko":"(결정을 못 내리고) 망설임, 우유부단","syn":[["hesitation","주저"],["uncertainty","불확실"]],"ant":[["decisiveness","결단력"]]},{"id":"u24-85","u":24,"en":"naive","pos":"형","ko":"순진해 빠진","syn":[["innocent","순진한"],["gullible","잘 속는"]],"ant":[["worldly","세상 물정 아는"],["cynical","냉소적인"]]},{"id":"u24-86","u":24,"en":"masculine","pos":"형","ko":"남자의; 사내다운","syn":[["manly","사내다운"],["virile","남성적인"]],"ant":[["feminine","여성적인"]]},{"id":"u25-01","u":25,"en":"commemorate","pos":"동","ko":"기념하다","syn":[["honor","기리다"],["celebrate","기념하다"]],"ant":[["forget","잊다"]]},{"id":"u25-02","u":25,"en":"commemoration","pos":"명","ko":"기념(행사)","syn":[["memorial","기념"],["tribute","추모"]],"ant":[]},{"id":"u25-03","u":25,"en":"commence","pos":"동","ko":"시작하다","syn":[["begin","시작하다"],["start","시작하다"]],"ant":[["end","끝내다"],["finish","마치다"]]},{"id":"u25-04","u":25,"en":"commencement","pos":"명","ko":"시작, 개시; 학위수여식, 졸업식","syn":[["beginning","시작"],["graduation","졸업식"]],"ant":[["completion","완료"]]},{"id":"u25-05","u":25,"en":"communal","pos":"형","ko":"공동의, 공용의; (공동체 내의) 집단이 관련된","syn":[["shared","공유의"],["collective","집단의"]],"ant":[["individual","개인의"],["private","사적인"]]},{"id":"u25-06","u":25,"en":"compatible","pos":"형","ko":"양립할 수 있는, 화합할 수 있는; 호환이 되는","syn":[["consistent","양립하는"],["harmonious","조화되는"]],"ant":[["incompatible","양립할 수 없는"],["conflicting","상충하는"]]},{"id":"u25-07","u":25,"en":"commensurate","pos":"형","ko":"(크기나 액수가) 어울리는, 상응하는, 적당한","syn":[["proportionate","비례하는"],["equivalent","상응하는"]],"ant":[["disproportionate","불균형한"]]},{"id":"u25-08","u":25,"en":"compile","pos":"동","ko":"(여러 출처에서 자료를 따와) 엮다, 편집하다; 편찬하다","syn":[["collect","모으다"],["assemble","모으다"]],"ant":[]},{"id":"u25-09","u":25,"en":"compilation","pos":"명","ko":"(책이나 음반의) 모음집, 편집본","syn":[["collection","모음집"],["anthology","선집"]],"ant":[]},{"id":"u25-10","u":25,"en":"complement","pos":"명","ko":"보완물; 보어","syn":[["supplement","보완물"],["complete","완성하다"]],"ant":[["clash","상충하다"]]},{"id":"u25-11","u":25,"en":"complementary","pos":"형","ko":"상호 보완적인","syn":[["supplementary","보완적인"],["matching","어울리는"]],"ant":[["contradictory","모순되는"]]},{"id":"u25-12","u":25,"en":"complex","pos":"형","ko":"복잡한","syn":[["complicated","복잡한"],["intricate","뒤얽힌"]],"ant":[["simple","단순한"],["plain","간단한"]]},{"id":"u25-13","u":25,"en":"complexity","pos":"명","ko":"복잡함","syn":[["intricacy","복잡함"],["difficulty","난해함"]],"ant":[["simplicity","단순함"]]},{"id":"u25-14","u":25,"en":"compound","pos":"명","ko":"(화학적) 화합물; 복합체","syn":[["mixture","혼합물"],["blend","혼합물"]],"ant":[["element","원소"]]},{"id":"u25-15","u":25,"en":"complicate","pos":"동","ko":"(더) 복잡하게 만들다","syn":[["confuse","혼란시키다"],["entangle","얽히게 하다"]],"ant":[["simplify","단순화하다"]]},{"id":"u25-16","u":25,"en":"complication","pos":"명","ko":"복잡함; 합병증","syn":[["difficulty","난관"],["problem","문제"]],"ant":[["simplicity","단순함"]]},{"id":"u25-17","u":25,"en":"explicate","pos":"동","ko":"(사상·작품 등을) 설명하다, 해석하다","syn":[["explain","설명하다"],["interpret","해석하다"]],"ant":[["confuse","혼란시키다"]]},{"id":"u25-18","u":25,"en":"explicable","pos":"형","ko":"설명되는, 해명되는","syn":[["explainable","설명 가능한"],["understandable","이해할 수 있는"]],"ant":[["inexplicable","설명할 수 없는"]]},{"id":"u25-19","u":25,"en":"explicit","pos":"형","ko":"명시적인, 분명한","syn":[["clear","분명한"],["definite","명백한"]],"ant":[["implicit","암시적인"],["vague","모호한"]]},{"id":"u25-20","u":25,"en":"implicate","pos":"동","ko":"(범죄 등에) 연루시키다; 암시하다","syn":[["involve","연루시키다"],["suggest","암시하다"]],"ant":[["exonerate","무죄를 밝히다"]]},{"id":"u25-21","u":25,"en":"implication","pos":"명","ko":"(범죄에의) 연루; 함축, 암시; 영향","syn":[["suggestion","암시"],["consequence","영향"]],"ant":[]},{"id":"u25-22","u":25,"en":"replicate","pos":"동","ko":"모사하다, 복제하다","syn":[["duplicate","복제하다"],["copy","모사하다"]],"ant":[]},{"id":"u25-23","u":25,"en":"replication","pos":"명","ko":"복제","syn":[["duplication","복제"],["copying","모사"]],"ant":[]},{"id":"u25-24","u":25,"en":"replica","pos":"명","ko":"모사품, 복제품","syn":[["copy","복제품"],["duplicate","사본"]],"ant":[["original","원본"]]},{"id":"u25-25","u":25,"en":"compel","pos":"동","ko":"강요하다; ~하게 만들다","syn":[["force","강요하다"],["oblige","강제하다"]],"ant":[["persuade","설득하다"]]},{"id":"u25-26","u":25,"en":"compulsion","pos":"명","ko":"강요, 강제","syn":[["force","강제"],["obligation","의무"]],"ant":[["freedom","자유"]]},{"id":"u25-27","u":25,"en":"compulsory","pos":"형","ko":"강제적인, 의무적인, 필수의","syn":[["mandatory","의무적인"],["obligatory","의무적인"]],"ant":[["optional","선택적인"],["voluntary","자발적인"]]},{"id":"u25-28","u":25,"en":"compulsive","pos":"형","ko":"강박적인, 조절이 힘든","syn":[["obsessive","강박적인"],["uncontrollable","조절 안 되는"]],"ant":[["voluntary","자의적인"]]},{"id":"u25-29","u":25,"en":"pulse","pos":"명","ko":"맥박; 고동; (음향 등의) 진동","syn":[["beat","고동"],["throb","고동"]],"ant":[]},{"id":"u25-30","u":25,"en":"dispel","pos":"동","ko":"(느낌 등을) 떨쳐 버리다, 없애다","syn":[["dismiss","일축하다"],["banish","쫓아내다"]],"ant":[["spread","퍼뜨리다"]]},{"id":"u25-31","u":25,"en":"expel","pos":"동","ko":"쫓아내다; 퇴학시키다; 배출하다","syn":[["eject","내쫓다"],["banish","추방하다"]],"ant":[["admit","받아들이다"],["welcome","환영하다"]]},{"id":"u25-32","u":25,"en":"impel","pos":"동","ko":"(생각, 기분이) ~해야만 하게 하다","syn":[["urge","재촉하다"],["compel","강요하다"]],"ant":[["deter","단념시키다"]]},{"id":"u25-33","u":25,"en":"impulse","pos":"명","ko":"충동; 충격, 자극","syn":[["urge","충동"],["instinct","본능"]],"ant":[]},{"id":"u25-34","u":25,"en":"impulsive","pos":"형","ko":"충동적인","syn":[["rash","경솔한"],["spontaneous","즉흥적인"]],"ant":[["deliberate","신중한"],["cautious","조심스러운"]]},{"id":"u25-35","u":25,"en":"propel","pos":"동","ko":"나아가게 하다; (특정한 상황으로) 몰고 가다","syn":[["drive","몰다"],["push","밀다"]],"ant":[["hinder","방해하다"]]},{"id":"u25-36","u":25,"en":"propeller","pos":"명","ko":"프로펠러, 추진기","syn":[["rotor","회전날개"],["impeller","추진장치"]],"ant":[]},{"id":"u25-37","u":25,"en":"repel","pos":"동","ko":"물리치다; 쫓아버리다; 혐오감을 주다","syn":[["drive back","물리치다"],["disgust","혐오감을 주다"]],"ant":[["attract","끌어당기다"]]},{"id":"u25-38","u":25,"en":"repellent","pos":"형","ko":"혐오감을 주는","syn":[["repulsive","혐오스러운"],["offensive","불쾌한"]],"ant":[["attractive","매력적인"]]},{"id":"u25-39","u":25,"en":"apply","pos":"동","ko":"신청하다, 지원하다; 적용하다; 쓰다, 사용하다; (페인트·크림 등을) 바르다","syn":[["request","신청하다"],["use","적용하다"]],"ant":[]},{"id":"u25-40","u":25,"en":"company","pos":"명","ko":"함께 있음, 동반; 함께 있는 사람들; 회사","syn":[["companionship","동반"],["firm","회사"]],"ant":[["solitude","혼자 있음"]]},{"id":"u25-41","u":25,"en":"mean","pos":"동","ko":"의미하다; 의도하다, 작정하다; (결국) ~하게 되다","syn":[["signify","의미하다"],["intend","의도하다"]],"ant":[]},{"id":"u25-42","u":25,"en":"command","pos":"동","ko":"명령하다; (군대에서) 지휘하다; (관심·존경 등을) 받다","syn":[["order","명령하다"],["direct","지시하다"]],"ant":[["obey","복종하다"]]},{"id":"u25-43","u":25,"en":"cope with","pos":"동","ko":"~과 맞서다; 대처하다","syn":[["deal with","처리하다"],["handle","다루다"]],"ant":[["avoid","회피하다"]]},{"id":"u25-44","u":25,"en":"contend with","pos":"동","ko":"~과 함께 겨루다; 싸우다","syn":[["struggle with","맞서다"],["battle","싸우다"]],"ant":[["avoid","피하다"]]},{"id":"u25-45","u":25,"en":"deal with","pos":"동","ko":"~과 상대하다; 처리하다, 다루다","syn":[["handle","처리하다"],["tackle","맞서다"]],"ant":[["ignore","무시하다"]]},{"id":"u25-46","u":25,"en":"go with","pos":"동","ko":"~과 함께 가다; 어울리다; 공존하다, 동반되다; 동조하다","syn":[["match","어울리다"],["accompany","동반하다"]],"ant":[["clash","어울리지 않다"]]},{"id":"u25-47","u":25,"en":"dispense with","pos":"동","ko":"없애다","syn":[["do without","없이 하다"],["abolish","폐지하다"]],"ant":[["keep","유지하다"]]},{"id":"u25-48","u":25,"en":"identify with","pos":"동","ko":"~과 동일시하다; 일체감을 갖다","syn":[["relate to","공감하다"],["associate with","동일시하다"]],"ant":[["separate from","분리하다"]]},{"id":"u25-49","u":25,"en":"astonished","pos":"형","ko":"(깜짝) 놀란","syn":[["amazed","놀란"],["surprised","놀란"]],"ant":[["indifferent","무관심한"]]},{"id":"u25-50","u":25,"en":"astonish","pos":"동","ko":"깜짝 놀라게 하다","syn":[["amaze","놀라게 하다"],["astound","경악시키다"]],"ant":[["bore","지루하게 하다"]]},{"id":"u25-51","u":25,"en":"astounded","pos":"형","ko":"경악한, 몹시 놀란","syn":[["stunned","망연자실한"],["appalled","충격받은"]],"ant":[]},{"id":"u25-52","u":25,"en":"astound","pos":"동","ko":"경악시키다, 큰 충격을 주다","syn":[["shock","충격을 주다"],["amaze","놀라게 하다"]],"ant":[]},{"id":"u25-53","u":25,"en":"stunned","pos":"형","ko":"(놀라서) 할 말을 잃은","syn":[["speechless","말을 잃은"],["shocked","충격받은"]],"ant":[["indifferent","무관심한"]]},{"id":"u25-54","u":25,"en":"stun","pos":"동","ko":"(소식 등이) 망연자실하게 만들다; 기절시키다","syn":[["shock","충격을 주다"],["daze","멍하게 하다"]],"ant":[]},{"id":"u25-55","u":25,"en":"startled","pos":"형","ko":"(약간 공포의 감정을 동반하여) 놀란","syn":[["surprised","놀란"],["alarmed","놀란"]],"ant":[["calm","차분한"]]},{"id":"u25-56","u":25,"en":"startle","pos":"동","ko":"깜짝 놀라게 하다","syn":[["surprise","놀라게 하다"],["frighten","겁먹게 하다"]],"ant":[["calm","진정시키다"]]},{"id":"u25-57","u":25,"en":"intimidated","pos":"형","ko":"겁이 난","syn":[["frightened","겁먹은"],["daunted","위축된"]],"ant":[["confident","자신감 있는"]]},{"id":"u25-58","u":25,"en":"intimidate","pos":"동","ko":"겁을 주다, 위협하다","syn":[["threaten","위협하다"],["frighten","겁주다"]],"ant":[["encourage","격려하다"]]},{"id":"u25-59","u":25,"en":"agonize","pos":"동","ko":"고민하다, 고뇌하다","syn":[["struggle","고심하다"],["suffer","고통받다"]],"ant":[["relax","안심하다"]]},{"id":"u25-60","u":25,"en":"agony","pos":"명","ko":"(심신의) 극심한 고통, 괴로움","syn":[["torment","고통"],["suffering","고통"]],"ant":[["comfort","안락"]]},{"id":"u25-61","u":25,"en":"inflict","pos":"동","ko":"(괴로움 등을) 가하다","syn":[["impose","가하다"],["deal","가하다"]],"ant":[["relieve","덜어주다"]]},{"id":"u25-62","u":25,"en":"fret","pos":"동","ko":"초조해하다, 안달하다","syn":[["worry","걱정하다"],["fuss","안달하다"]],"ant":[["relax","느긋해지다"]]},{"id":"u25-63","u":25,"en":"fretful","pos":"형","ko":"초조해하는, 안달하는","syn":[["anxious","불안한"],["agitated","안절부절못하는"]],"ant":[["calm","평온한"]]},{"id":"u25-64","u":25,"en":"disheartened","pos":"형","ko":"실망한, 낙담한","syn":[["discouraged","낙담한"],["dispirited","기죽은"]],"ant":[["encouraged","용기를 얻은"]]},{"id":"u25-65","u":25,"en":"bewilder","pos":"동","ko":"어리둥절하게 만들다, 당황하게 하다","syn":[["confuse","혼란시키다"],["puzzle","당황하게 하다"]],"ant":[["enlighten","깨우치다"]]},{"id":"u25-66","u":25,"en":"flounder","pos":"동","ko":"(어쩔 줄 몰라) 허둥대다; 허우적대다","syn":[["struggle","허우적대다"],["stumble","허둥대다"]],"ant":[["succeed","성공하다"]]},{"id":"u25-67","u":25,"en":"confound","pos":"동","ko":"어리둥절하게 하다; 틀렸음을 입증하다","syn":[["confuse","혼란시키다"],["refute","반박하다"]],"ant":[["clarify","명확히 하다"]]},{"id":"u25-68","u":25,"en":"sulk","pos":"동","ko":"부루퉁하다, 샐쭉하다","syn":[["pout","부루퉁하다"],["brood","골똘히 생각하다"]],"ant":[["cheer up","기운을 차리다"]]},{"id":"u25-69","u":25,"en":"sulky","pos":"형","ko":"부루퉁한","syn":[["moody","기분이 상한"],["sullen","부루퉁한"]],"ant":[["cheerful","쾌활한"]]},{"id":"u25-70","u":25,"en":"envy","pos":"명","ko":"부러움, 선망","syn":[["jealousy","질투"],["covetousness","탐냄"]],"ant":[["contentment","만족"]]},{"id":"u25-71","u":25,"en":"envious","pos":"형","ko":"부러워하는, 선망하는","syn":[["jealous","질투하는"],["covetous","탐내는"]],"ant":[["content","만족하는"]]},{"id":"u25-72","u":25,"en":"longing","pos":"형","ko":"갈망하는","syn":[["yearning","동경하는"],["craving","갈망하는"]],"ant":[["indifferent","무관심한"]]},{"id":"u25-73","u":25,"en":"implore","pos":"동","ko":"애원하다, 간청하다","syn":[["beg","애원하다"],["plead","간청하다"]],"ant":[["demand","요구하다"]]},{"id":"u25-74","u":25,"en":"indulge","pos":"동","ko":"마음껏 하다; (욕구·관심 등을) 채우다","syn":[["gratify","채우다"],["spoil","마음대로 하게 하다"]],"ant":[["restrain","억제하다"],["deny","주지 않다"]]},{"id":"u25-75","u":25,"en":"indulgent","pos":"형","ko":"멋대로 하게 하는; 관대한","syn":[["permissive","관대한"],["lenient","너그러운"]],"ant":[["strict","엄격한"]]},{"id":"u25-76","u":25,"en":"deter","pos":"동","ko":"단념시키다, 그만두게 하다","syn":[["discourage","단념시키다"],["prevent","막다"]],"ant":[["encourage","격려하다"],["urge","재촉하다"]]},{"id":"u25-77","u":25,"en":"deterrent","pos":"형","ko":"제지하는","syn":[["restraint","억제"],["disincentive","억제 요인"]],"ant":[["incentive","유인"]]},{"id":"u25-78","u":25,"en":"forgo","pos":"동","ko":"(하거나 갖고 싶은 것을) 포기하다","syn":[["give up","포기하다"],["renounce","포기하다"]],"ant":[["keep","유지하다"],["indulge in","마음껏 하다"]]},{"id":"u26-01","u":26,"en":"concentrate","pos":"동","ko":"(정신을) 집중하다; (한 곳에) 모으다","syn":[["focus","집중하다"],["gather","모으다"]],"ant":[["scatter","흩어지다"],["distract","주의를 빼앗다"]]},{"id":"u26-02","u":26,"en":"concentration","pos":"명","ko":"집중; 농도","syn":[["focus","집중"],["density","농도"]],"ant":[["distraction","주의 산만"]]},{"id":"u26-03","u":26,"en":"concerted","pos":"형","ko":"(둘 이상의 사람, 국가가) 합심한, 결연한","syn":[["joint","공동의"],["coordinated","조정된"]],"ant":[["individual","개별의"],["uncoordinated","조정 안 된"]]},{"id":"u26-04","u":26,"en":"conform","pos":"동","ko":"(규칙·관습 등에) 따르다; (~에) 일치하다","syn":[["comply","따르다"],["obey","따르다"]],"ant":[["deviate","벗어나다"],["rebel","반항하다"]]},{"id":"u26-05","u":26,"en":"conformity","pos":"명","ko":"(규칙·관습 등에) 따름, 순응; 일치","syn":[["compliance","순응"],["agreement","일치"]],"ant":[["deviation","일탈"]]},{"id":"u26-06","u":26,"en":"confront","pos":"동","ko":"직면하다, 맞서다; (문제가) 닥치다","syn":[["face","직면하다"],["challenge","맞서다"]],"ant":[["avoid","회피하다"]]},{"id":"u26-07","u":26,"en":"confrontation","pos":"명","ko":"대치, 대립","syn":[["clash","충돌"],["showdown","대결"]],"ant":[["reconciliation","화해"]]},{"id":"u26-08","u":26,"en":"condemn","pos":"동","ko":"비난하다, 규탄하다; 선고를 내리다","syn":[["blame","비난하다"],["denounce","규탄하다"]],"ant":[["praise","칭찬하다"],["approve","승인하다"]]},{"id":"u26-09","u":26,"en":"congregate","pos":"동","ko":"모이다","syn":[["gather","모이다"],["assemble","모이다"]],"ant":[["disperse","흩어지다"]]},{"id":"u26-10","u":26,"en":"consequent","pos":"형","ko":"~의 결과로 일어나는","syn":[["resulting","결과로 생기는"],["following","뒤따르는"]],"ant":[["preceding","앞서는"]]},{"id":"u26-11","u":26,"en":"consequently","pos":"부","ko":"그 결과, 따라서","syn":[["therefore","따라서"],["as a result","결과적으로"]],"ant":[]},{"id":"u26-12","u":26,"en":"consequence","pos":"명","ko":"결과","syn":[["result","결과"],["outcome","결과"]],"ant":[["cause","원인"]]},{"id":"u26-13","u":26,"en":"consistent","pos":"형","ko":"일관된, 변함없는","syn":[["constant","변함없는"],["coherent","일관성 있는"]],"ant":[["inconsistent","일관성 없는"],["erratic","변덕스러운"]]},{"id":"u26-14","u":26,"en":"consistency","pos":"명","ko":"일관성","syn":[["coherence","일관성"],["uniformity","균일성"]],"ant":[["inconsistency","모순"]]},{"id":"u26-15","u":26,"en":"constitute","pos":"동","ko":"구성하다, 이루다; 제정하다; 설립하다","syn":[["compose","구성하다"],["establish","설립하다"]],"ant":[["dissolve","해체하다"]]},{"id":"u26-16","u":26,"en":"constituent","pos":"형","ko":"구성하는","syn":[["component","구성 요소"],["element","요소"]],"ant":[["whole","전체"]]},{"id":"u26-17","u":26,"en":"consume","pos":"동","ko":"소비하다; 섭취하다","syn":[["use up","다 써버리다"],["devour","먹어치우다"]],"ant":[["produce","생산하다"],["save","아끼다"]]},{"id":"u26-18","u":26,"en":"consumption","pos":"명","ko":"소비","syn":[["use","사용"],["expenditure","지출"]],"ant":[["production","생산"]]},{"id":"u26-19","u":26,"en":"consolidate","pos":"동","ko":"통합하다; (권력, 지위 등을) 강화하다, 굳건하게 하다","syn":[["merge","통합하다"],["strengthen","강화하다"]],"ant":[["divide","분할하다"],["weaken","약화시키다"]]},{"id":"u26-20","u":26,"en":"contagious","pos":"형","ko":"전염성의","syn":[["infectious","전염성의"],["catching","옮는"]],"ant":[["noninfectious","전염되지 않는"]]},{"id":"u26-21","u":26,"en":"configure","pos":"동","ko":"(틀에 맞추어) 배열하다; (컴퓨터의) 환경을 설정하다","syn":[["arrange","배열하다"],["set up","설정하다"]],"ant":[]},{"id":"u26-22","u":26,"en":"configuration","pos":"명","ko":"배열; (컴퓨터) 환경 설정","syn":[["arrangement","배열"],["setup","설정"]],"ant":[]},{"id":"u26-23","u":26,"en":"context","pos":"명","ko":"맥락, 전후 사정; (글의) 문맥","syn":[["setting","상황"],["background","배경"]],"ant":[]},{"id":"u26-24","u":26,"en":"converge","pos":"동","ko":"모여들다, 집중되다","syn":[["meet","모이다"],["gather","모이다"]],"ant":[["diverge","갈라지다"],["scatter","흩어지다"]]},{"id":"u26-25","u":26,"en":"convergence","pos":"명","ko":"(한 점으로의) 집중","syn":[["merging","합쳐짐"],["meeting","모임"]],"ant":[["divergence","분기"]]},{"id":"u26-26","u":26,"en":"congenial","pos":"형","ko":"같은 성질의, 마음이 맞는; 적합한; 친절한","syn":[["agreeable","마음에 맞는"],["suitable","적합한"]],"ant":[["uncongenial","맞지 않는"],["hostile","적대적인"]]},{"id":"u26-27","u":26,"en":"generate","pos":"동","ko":"만들어내다; (전기·열 등을) 발생시키다","syn":[["produce","생산하다"],["create","창출하다"]],"ant":[["destroy","파괴하다"]]},{"id":"u26-28","u":26,"en":"generator","pos":"명","ko":"발전기","syn":[["dynamo","발전기"],["producer","생성기"]],"ant":[]},{"id":"u26-29","u":26,"en":"generation","pos":"명","ko":"세대; (전기·열 등의) 발생","syn":[["age group","세대"],["production","발생"]],"ant":[]},{"id":"u26-30","u":26,"en":"gene","pos":"명","ko":"유전자","syn":[["hereditary unit","유전 단위"]],"ant":[]},{"id":"u26-31","u":26,"en":"genetic","pos":"형","ko":"유전의; 유전학의","syn":[["hereditary","유전의"],["inherited","유전된"]],"ant":[["acquired","후천적인"]]},{"id":"u26-32","u":26,"en":"gender","pos":"명","ko":"성, 성별","syn":[["sex","성"],["sex category","성별"]],"ant":[]},{"id":"u26-33","u":26,"en":"genesis","pos":"명","ko":"기원, 발생; 창세기","syn":[["origin","기원"],["beginning","시작"]],"ant":[["end","종말"]]},{"id":"u26-34","u":26,"en":"generic","pos":"형","ko":"일반적인, 포괄적인; 통칭의","syn":[["general","일반적인"],["common","공통의"]],"ant":[["specific","구체적인"],["brand-name","상표의"]]},{"id":"u26-35","u":26,"en":"homogeneous","pos":"형","ko":"동종의; 동질적인","syn":[["uniform","균일한"],["similar","비슷한"]],"ant":[["heterogeneous","이질적인"],["diverse","다양한"]]},{"id":"u26-36","u":26,"en":"homogeneity","pos":"명","ko":"동종; 동질성","syn":[["uniformity","균일성"],["sameness","동일함"]],"ant":[["diversity","다양성"]]},{"id":"u26-37","u":26,"en":"indigenous","pos":"형","ko":"토착의; 고유한","syn":[["native","토착의"],["aboriginal","원주민의"]],"ant":[["foreign","외래의"],["imported","들여온"]]},{"id":"u26-38","u":26,"en":"ingenious","pos":"형","ko":"기발한; 독창적인","syn":[["clever","기발한"],["inventive","독창적인"]],"ant":[["unimaginative","상상력 없는"],["clumsy","졸렬한"]]},{"id":"u26-39","u":26,"en":"ingenuity","pos":"명","ko":"기발한 재주; 독창성","syn":[["inventiveness","독창성"],["cleverness","기발함"]],"ant":[["dullness","둔함"]]},{"id":"u26-40","u":26,"en":"ingenuous","pos":"형","ko":"솔직한; 순진한","syn":[["candid","솔직한"],["naive","순진한"]],"ant":[["disingenuous","교활한"],["cunning","간교한"]]},{"id":"u26-41","u":26,"en":"measure","pos":"동","ko":"측정하다; 치수를 재다; ~의 길이이다, ~의 폭이다, ~의 높이이다; 평가하다, 판단하다","syn":[["gauge","재다"],["evaluate","평가하다"]],"ant":[["guess","추측하다"]]},{"id":"u26-42","u":26,"en":"meet","pos":"동","ko":"만나다; (힘들거나 불쾌한 일을) 만나다, 겪다; ~에 닿다; (필요·요구 등을) 충족시키다; (비용을) 지불하다, 부담하다","syn":[["encounter","만나다"],["satisfy","충족시키다"]],"ant":[["miss","빗나가다"],["avoid","피하다"]]},{"id":"u26-43","u":26,"en":"odd","pos":"형","ko":"(두개가 한 벌이 되는 것 중) 한 짝의; 홀수의; 이상한, 기묘한; 이따금의; 임시의","syn":[["strange","이상한"],["unusual","드문"]],"ant":[["even","짝수의"],["normal","정상의"]]},{"id":"u26-44","u":26,"en":"order","pos":"명","ko":"순서; 정돈; 질서; 명령; 주문; 주문품","syn":[["sequence","순서"],["command","명령"]],"ant":[["disorder","무질서"],["chaos","혼돈"]]},{"id":"u26-45","u":26,"en":"bring about","pos":"동","ko":"~을 가져오다","syn":[["cause","일으키다"],["produce","초래하다"]],"ant":[["prevent","막다"]]},{"id":"u26-46","u":26,"en":"come about","pos":"동","ko":"~주위에 오다; 발생하다","syn":[["happen","일어나다"],["occur","발생하다"]],"ant":[]},{"id":"u26-47","u":26,"en":"go about","pos":"동","ko":"~ 주위에 가다; 시작하다; 계속 해나가다","syn":[["undertake","착수하다"],["proceed","진행하다"]],"ant":[["stop","멈추다"]]},{"id":"u26-48","u":26,"en":"move about","pos":"동","ko":"주변을 옮겨 다니다; 이동하다","syn":[["move around","돌아다니다"],["wander","돌아다니다"]],"ant":[["stay put","가만히 있다"]]},{"id":"u26-49","u":26,"en":"see about","pos":"동","ko":"~의 주위를 보다; 고려하다; 돌보다","syn":[["consider","고려하다"],["attend to","돌보다"]],"ant":[["ignore","무시하다"]]},{"id":"u26-50","u":26,"en":"set about","pos":"동","ko":"~의 주위에 놓다; 시작하다","syn":[["begin","시작하다"],["start","착수하다"]],"ant":[["finish","끝내다"]]},{"id":"u26-51","u":26,"en":"mentality","pos":"명","ko":"사고방식","syn":[["mindset","사고방식"],["outlook","관점"]],"ant":[]},{"id":"u26-52","u":26,"en":"contemplate","pos":"동","ko":"생각하다; 심사 숙고하다; (오래) 응시하다","syn":[["ponder","숙고하다"],["consider","고려하다"]],"ant":[["ignore","무시하다"]]},{"id":"u26-53","u":26,"en":"contemplation","pos":"명","ko":"사색, 명상; 응시","syn":[["meditation","명상"],["reflection","숙고"]],"ant":[]},{"id":"u26-54","u":26,"en":"obsess","pos":"동","ko":"(어떤 생각이 사람의 마음을) 사로잡다, 집착하게 하다","syn":[["preoccupy","사로잡다"],["haunt","사로잡다"]],"ant":[["free","벗어나게 하다"]]},{"id":"u26-55","u":26,"en":"obsession","pos":"명","ko":"집착, 강박 상태","syn":[["fixation","집착"],["preoccupation","몰두"]],"ant":[["indifference","무관심"]]},{"id":"u26-56","u":26,"en":"standpoint","pos":"명","ko":"견지, 관점","syn":[["viewpoint","관점"],["perspective","시각"]],"ant":[]},{"id":"u26-57","u":26,"en":"stereotype","pos":"명","ko":"고정관념; 정형화된 표현","syn":[["preconception","선입견"],["fixed idea","고정된 생각"]],"ant":[["open-mindedness","열린 사고"]]},{"id":"u26-58","u":26,"en":"flip side","pos":"명","ko":"뒷면; (생각 등의) 다른 면","syn":[["other side","반대편"],["reverse","반대"]],"ant":[]},{"id":"u26-59","u":26,"en":"fallacy","pos":"명","ko":"(많은 사람이 믿는) 그릇된 생각; 오류","syn":[["misconception","오해"],["error","오류"]],"ant":[["truth","진실"]]},{"id":"u26-60","u":26,"en":"criteria","pos":"명","ko":"(판단) 기준, 표준","syn":[["standards","기준"],["yardstick","척도"]],"ant":[]},{"id":"u26-61","u":26,"en":"conscious","pos":"형","ko":"의식하는; 지각 있는","syn":[["aware","의식하는"],["awake","깨어 있는"]],"ant":[["unconscious","의식하지 못하는"],["oblivious","모르는"]]},{"id":"u26-62","u":26,"en":"consciousness","pos":"명","ko":"의식; 자각","syn":[["awareness","자각"],["wakefulness","깨어 있음"]],"ant":[["unconsciousness","무의식"]]},{"id":"u26-63","u":26,"en":"oblivious","pos":"형","ko":"의식하지 못하는","syn":[["unaware","모르는"],["ignorant","모르는"]],"ant":[["aware","의식하는"],["conscious","자각하는"]]},{"id":"u26-64","u":26,"en":"oblivion","pos":"명","ko":"의식하지 못하는 상태; 망각","syn":[["forgetfulness","망각"],["nothingness","무(無)"]],"ant":[["awareness","자각"]]},{"id":"u26-65","u":26,"en":"unwittingly","pos":"부","ko":"자신도 모르게","syn":[["unknowingly","모르는 사이"],["unintentionally","의도치 않게"]],"ant":[["deliberately","의도적으로"],["knowingly","알면서"]]},{"id":"u26-66","u":26,"en":"logic","pos":"명","ko":"논리(학)","syn":[["reasoning","추론"],["rationale","근거"]],"ant":[["illogic","비논리"]]},{"id":"u26-67","u":26,"en":"causal","pos":"형","ko":"인과 관계의","syn":[["causative","원인이 되는"],["cause-and-effect","인과의"]],"ant":[["coincidental","우연의"]]},{"id":"u26-68","u":26,"en":"causation","pos":"명","ko":"인과 관계; (다른 사건의) 야기","syn":[["causality","인과성"],["causing","야기"]],"ant":[]},{"id":"u26-69","u":26,"en":"ensue","pos":"동","ko":"(결과가) 뒤따르다","syn":[["follow","뒤따르다"],["result","결과로 생기다"]],"ant":[["precede","앞서다"]]},{"id":"u26-70","u":26,"en":"classify","pos":"동","ko":"분류하다; (정보·문서 등을) 기밀 취급하다","syn":[["categorize","분류하다"],["sort","분류하다"]],"ant":[["mix","뒤섞다"]]},{"id":"u26-71","u":26,"en":"classified","pos":"형","ko":"분류된; 기밀의","syn":[["restricted","기밀의"],["confidential","기밀의"]],"ant":[["public","공개된"]]},{"id":"u26-72","u":26,"en":"distinct","pos":"형","ko":"구별되는; 뚜렷한, 분명한","syn":[["different","다른"],["clear","뚜렷한"]],"ant":[["similar","비슷한"],["indistinct","흐릿한"]]},{"id":"u26-73","u":26,"en":"distinction","pos":"명","ko":"구별; 차이; 특징; 우수성","syn":[["difference","차이"],["excellence","우수성"]],"ant":[["similarity","유사성"]]},{"id":"u26-74","u":26,"en":"distinctive","pos":"형","ko":"독특한","syn":[["characteristic","특유의"],["unique","독특한"]],"ant":[["common","흔한"],["ordinary","평범한"]]},{"id":"u26-75","u":26,"en":"priority","pos":"명","ko":"우선 (사항)","syn":[["precedence","우선권"],["preference","우선"]],"ant":[["subordination","후순위"]]},{"id":"u26-76","u":26,"en":"prioritize","pos":"동","ko":"우선순위를 매기다","syn":[["rank","순위를 매기다"],["put first","먼저 두다"]],"ant":[["neglect","뒤로 미루다"]]},{"id":"u26-77","u":26,"en":"disparate","pos":"형","ko":"(본질적으로) 다른; 이종의","syn":[["different","다른"],["dissimilar","이질적인"]],"ant":[["similar","비슷한"],["homogeneous","동질의"]]},{"id":"u26-78","u":26,"en":"disparity","pos":"명","ko":"(특히 한쪽에 불공평한) 차이, 불일치","syn":[["gap","격차"],["inequality","불평등"]],"ant":[["equality","평등"],["parity","동등"]]},{"id":"u26-79","u":26,"en":"option","pos":"명","ko":"선택(권)","syn":[["choice","선택"],["alternative","대안"]],"ant":[["necessity","필수"]]},{"id":"u26-80","u":26,"en":"optional","pos":"형","ko":"선택적인","syn":[["elective","선택의"],["voluntary","자의적인"]],"ant":[["compulsory","의무적인"],["mandatory","필수의"]]},{"id":"u26-81","u":26,"en":"acknowledge","pos":"동","ko":"인정하다; (공식적으로) 감사를 표하다","syn":[["admit","인정하다"],["recognize","인정하다"]],"ant":[["deny","부인하다"],["ignore","무시하다"]]},{"id":"u27-01","u":27,"en":"coalition","pos":"명","ko":"연립 정부; (정치적) 연합체","syn":[["alliance","연합"],["union","연합"]],"ant":[]},{"id":"u27-02","u":27,"en":"coherent","pos":"형","ko":"일관성 있는","syn":[["consistent","일관된"],["logical","논리적인"]],"ant":[["incoherent","일관성 없는"],["confused","혼란한"]]},{"id":"u27-03","u":27,"en":"coherence","pos":"명","ko":"일관성","syn":[["consistency","일관성"],["unity","통일성"]],"ant":[["incoherence","일관성 없음"]]},{"id":"u27-04","u":27,"en":"cohesive","pos":"형","ko":"화합하는, 결합하는","syn":[["unified","결합된"],["united","단결된"]],"ant":[["divided","분열된"]]},{"id":"u27-05","u":27,"en":"cohesion","pos":"명","ko":"화합, 결합; 응집력","syn":[["unity","단결"],["solidarity","연대"]],"ant":[["division","분열"]]},{"id":"u27-06","u":27,"en":"coincide","pos":"동","ko":"동시에 일어나다; (의견 등이) 일치하다","syn":[["concur","동시에 일어나다"],["correspond","일치하다"]],"ant":[["differ","다르다"],["clash","상충하다"]]},{"id":"u27-07","u":27,"en":"coincidence","pos":"명","ko":"우연의 일치; 동시 발생; (의견 등의) 일치","syn":[["chance","우연"],["accident","우연"]],"ant":[["design","의도"]]},{"id":"u27-08","u":27,"en":"coexist","pos":"동","ko":"공존하다","syn":[["live together","함께 살다"],["get along","함께 지내다"]],"ant":[["conflict","충돌하다"]]},{"id":"u27-09","u":27,"en":"coexistence","pos":"명","ko":"공존","syn":[["peaceful coexistence","평화 공존"],["harmony","조화"]],"ant":[["conflict","갈등"]]},{"id":"u27-10","u":27,"en":"correspond","pos":"동","ko":"서신을 주고받다; 일치하다; 상응하다","syn":[["exchange letters","편지를 주고받다"],["match","일치하다"]],"ant":[["differ","다르다"]]},{"id":"u27-11","u":27,"en":"correspondent","pos":"명","ko":"편지를 쓰는 사람; (특정 지역이나 주제 담당) 기자, 특파원","syn":[["reporter","기자"],["letter writer","편지 쓰는 사람"]],"ant":[]},{"id":"u27-12","u":27,"en":"correspondence","pos":"명","ko":"서신, 편지; 일치; 관련성","syn":[["letters","서신"],["agreement","일치"]],"ant":[["difference","불일치"]]},{"id":"u27-13","u":27,"en":"collaborate","pos":"동","ko":"협력하다","syn":[["cooperate","협력하다"],["team up","협력하다"]],"ant":[["compete","경쟁하다"],["obstruct","방해하다"]]},{"id":"u27-14","u":27,"en":"collaboration","pos":"명","ko":"협력; 공동 작업","syn":[["cooperation","협력"],["teamwork","협동"]],"ant":[["competition","경쟁"]]},{"id":"u27-15","u":27,"en":"collaborative","pos":"형","ko":"협력적인; 공동의","syn":[["cooperative","협력적인"],["joint","공동의"]],"ant":[["individual","개별의"]]},{"id":"u27-16","u":27,"en":"collateral","pos":"형","ko":"서로 나란한, 평행한; 부수적인, 이차적인","syn":[["secondary","부수적인"],["additional","추가의"]],"ant":[["primary","주된"]]},{"id":"u27-17","u":27,"en":"colloquial","pos":"형","ko":"구어의, 일상적인 대화체의","syn":[["informal","비격식의"],["conversational","대화체의"]],"ant":[["formal","격식의"],["literary","문어의"]]},{"id":"u27-18","u":27,"en":"collide","pos":"동","ko":"충돌하다; (의견 등이) 상충하다","syn":[["crash","충돌하다"],["clash","충돌하다"]],"ant":[["avoid","피하다"]]},{"id":"u27-19","u":27,"en":"collision","pos":"명","ko":"충돌","syn":[["crash","충돌"],["clash","충돌"]],"ant":[["avoidance","회피"]]},{"id":"u27-20","u":27,"en":"collusion","pos":"명","ko":"공모, 결탁; 유착","syn":[["conspiracy","공모"],["complicity","공모"]],"ant":[["opposition","반대"]]},{"id":"u27-21","u":27,"en":"collusive","pos":"형","ko":"공모의, (미리) 결탁한","syn":[["conspiratorial","공모의"],["secretive","은밀한"]],"ant":[["open","공개적인"]]},{"id":"u27-22","u":27,"en":"syndrome","pos":"명","ko":"증후군; 일련의 증상, 일련의 태도","syn":[["set of symptoms","증상 묶음"],["condition","질환"]],"ant":[]},{"id":"u27-23","u":27,"en":"synergy","pos":"명","ko":"시너지 효과, 동반 상승효과","syn":[["combined effect","결합 효과"],["cooperation","협력 효과"]],"ant":[["interference","상쇄"]]},{"id":"u27-24","u":27,"en":"synthetic","pos":"형","ko":"(인위적으로) 합성한, 인조의; 종합적인","syn":[["artificial","인조의"],["man-made","인공의"]],"ant":[["natural","천연의"],["genuine","진짜의"]]},{"id":"u27-25","u":27,"en":"synthesize","pos":"동","ko":"합성하다; 종합하다","syn":[["combine","결합하다"],["integrate","통합하다"]],"ant":[["separate","분리하다"],["analyze","분석하다"]]},{"id":"u27-26","u":27,"en":"synthesis","pos":"명","ko":"합성","syn":[["combination","결합"],["fusion","융합"]],"ant":[["separation","분리"],["analysis","분석"]]},{"id":"u27-27","u":27,"en":"symmetry","pos":"명","ko":"대칭; 균형","syn":[["balance","균형"],["proportion","균형"]],"ant":[["asymmetry","비대칭"],["imbalance","불균형"]]},{"id":"u27-28","u":27,"en":"symposium","pos":"명","ko":"심포지엄, 학술 토론회","syn":[["conference","학회"],["seminar","세미나"]],"ant":[]},{"id":"u27-29","u":27,"en":"symptom","pos":"명","ko":"증상; (특히 불길한) 징후","syn":[["sign","징후"],["indication","징후"]],"ant":[]},{"id":"u27-30","u":27,"en":"symptomatic","pos":"형","ko":"증상을 보이는","syn":[["indicative","징후를 보이는"],["characteristic","특징적인"]],"ant":[]},{"id":"u27-31","u":27,"en":"synchronize","pos":"동","ko":"동시에 발생하다","syn":[["coordinate","맞추다"],["align","정렬하다"]],"ant":[["desynchronize","어긋나게 하다"]]},{"id":"u27-32","u":27,"en":"chronicle","pos":"명","ko":"연대기, 연대표","syn":[["record","기록"],["history","역사"]],"ant":[]},{"id":"u27-33","u":27,"en":"chronology","pos":"명","ko":"연대순, 연대표","syn":[["timeline","연표"],["sequence","순서"]],"ant":[]},{"id":"u27-34","u":27,"en":"chronological","pos":"형","ko":"(여러 사건이) 연대순의, 시간 순서대로 된","syn":[["sequential","순차적인"],["in time order","시간 순서의"]],"ant":[["random","무작위의"]]},{"id":"u27-35","u":27,"en":"chronic","pos":"형","ko":"(병 등이) 장기간에 걸친, 만성적인; 상습적인","syn":[["persistent","지속적인"],["long-standing","오래된"]],"ant":[["acute","급성의"],["temporary","일시적인"]]},{"id":"u27-36","u":27,"en":"temporal","pos":"형","ko":"시간의; 세속적인","syn":[["time-related","시간의"],["worldly","세속적인"]],"ant":[["spiritual","영적인"],["eternal","영원한"]]},{"id":"u27-37","u":27,"en":"temporary","pos":"형","ko":"일시적인","syn":[["transient","일시적인"],["provisional","임시의"]],"ant":[["permanent","영구적인"],["lasting","오래가는"]]},{"id":"u27-38","u":27,"en":"contemporary","pos":"형","ko":"동시대의; 현대의","syn":[["current","현대의"],["modern","현대의"]],"ant":[["ancient","고대의"],["outdated","구식의"]]},{"id":"u27-39","u":27,"en":"party","pos":"명","ko":"일행, 단체, 무리; (사교 상의) 모임, 파티; 정당; (계약·소송 등의) 당사자","syn":[["group","단체"],["faction","당파"]],"ant":[]},{"id":"u27-40","u":27,"en":"pay","pos":"동","ko":"(비용·임금 등을) 지불하다; (~에게) 이득이 되다; 수익을 내다; (자신의 신념·행동에 대한) 대가를 치르다","syn":[["compensate","지불하다"],["settle","지불하다"]],"ant":[["receive","받다"]]},{"id":"u27-41","u":27,"en":"plain","pos":"명","ko":"평원, 평지","syn":[["flatland","평지"],["prairie","초원"]],"ant":[["mountain","산"]]},{"id":"u27-42","u":27,"en":"practice","pos":"명","ko":"실행, 실천; 습관; 관행, 관례; 연습; (의사·변호사 등의) 개업, 영업","syn":[["custom","관행"],["exercise","연습"]],"ant":[["theory","이론"]]},{"id":"u27-43","u":27,"en":"come around","pos":"동","ko":"방향을 바꿔서 오다, 의식이 돌아오다","syn":[["regain consciousness","의식이 돌아오다"],["come round","돌아오다"]],"ant":[["faint","기절하다"]]},{"id":"u27-44","u":27,"en":"get around","pos":"동","ko":"주위를 다니다; 돌아다니다","syn":[["move around","돌아다니다"],["travel","여행하다"]],"ant":[]},{"id":"u27-45","u":27,"en":"hang around","pos":"동","ko":"주위에 매달려 있다; 주위를 어슬렁거리다","syn":[["loiter","어슬렁거리다"],["linger","머무르다"]],"ant":[["leave","떠나다"]]},{"id":"u27-46","u":27,"en":"show around","pos":"동","ko":"주위를 보여주다; 두루 안내하다","syn":[["give a tour","안내하다"],["guide","안내하다"]],"ant":[]},{"id":"u27-47","u":27,"en":"shop around","pos":"동","ko":"주위를 둘러 쇼핑하다; 가게들을 둘러보다","syn":[["compare prices","가격을 비교하다"],["browse","둘러보다"]],"ant":[]},{"id":"u27-48","u":27,"en":"turn around","pos":"동","ko":"방향을 바꿔 돌리다; 돌아서다; 바뀌다; 회복시키다","syn":[["reverse","뒤집다"],["recover","회복시키다"]],"ant":[["keep going","계속 가다"]]},{"id":"u27-49","u":27,"en":"complexion","pos":"명","ko":"안색","syn":[["skin tone","피부색"],["hue","색조"]],"ant":[]},{"id":"u27-50","u":27,"en":"metabolism","pos":"명","ko":"신진대사, 물질대사","syn":[["metabolic process","대사 작용"],["bodily process","체내 과정"]],"ant":[]},{"id":"u27-51","u":27,"en":"metabolic","pos":"형","ko":"신진대사의","syn":[["metabolistic","대사의"]],"ant":[]},{"id":"u27-52","u":27,"en":"metabolize","pos":"동","ko":"대사 작용을 하다","syn":[["process","처리하다"],["break down","분해하다"]],"ant":[]},{"id":"u27-53","u":27,"en":"robust","pos":"형","ko":"원기 왕성한; 튼튼한","syn":[["sturdy","튼튼한"],["vigorous","활기찬"]],"ant":[["frail","허약한"],["weak","약한"]]},{"id":"u27-54","u":27,"en":"vigorous","pos":"형","ko":"활발한, 격렬한; 활기찬","syn":[["energetic","활기찬"],["forceful","힘찬"]],"ant":[["feeble","쇠약한"],["weak","약한"]]},{"id":"u27-55","u":27,"en":"vigor","pos":"명","ko":"힘, 활력","syn":[["energy","활력"],["vitality","생기"]],"ant":[["weakness","쇠약"]]},{"id":"u27-56","u":27,"en":"inert","pos":"형","ko":"기력이 없는; 움직이지 않는","syn":[["inactive","활동하지 않는"],["lifeless","생기 없는"]],"ant":[["active","활동적인"],["energetic","활기찬"]]},{"id":"u27-57","u":27,"en":"vulnerable","pos":"형","ko":"(~에) 취약한, 연약한","syn":[["fragile","연약한"],["susceptible","취약한"]],"ant":[["invulnerable","영향받지 않는"],["protected","보호받는"]]},{"id":"u27-58","u":27,"en":"vulnerability","pos":"명","ko":"상처받기 쉬움; 취약성","syn":[["weakness","약점"],["susceptibility","취약함"]],"ant":[["resilience","회복력"]]},{"id":"u27-59","u":27,"en":"weary","pos":"형","ko":"(몹시) 지친; (~에) 싫증 난","syn":[["exhausted","지친"],["tired","피곤한"]],"ant":[["refreshed","상쾌한"],["energetic","활기찬"]]},{"id":"u27-60","u":27,"en":"debilitate","pos":"동","ko":"(심신을) 약화시키다","syn":[["weaken","약화시키다"],["exhaust","쇠약하게 하다"]],"ant":[["strengthen","강화하다"]]},{"id":"u27-61","u":27,"en":"disabled","pos":"형","ko":"장애를 가진","syn":[["handicapped","장애가 있는"],["impaired","기능이 손상된"]],"ant":[["able-bodied","건강한"]]},{"id":"u27-62","u":27,"en":"disability","pos":"명","ko":"(신체적) 장애","syn":[["impairment","손상"],["handicap","장애"]],"ant":[["ability","능력"]]},{"id":"u27-63","u":27,"en":"frail","pos":"형","ko":"노쇠한; 부서지기 쉬운","syn":[["weak","허약한"],["fragile","부서지기 쉬운"]],"ant":[["robust","튼튼한"],["strong","강한"]]},{"id":"u27-64","u":27,"en":"detrimental","pos":"형","ko":"해로운","syn":[["harmful","해로운"],["damaging","해로운"]],"ant":[["beneficial","유익한"],["helpful","도움이 되는"]]},{"id":"u27-65","u":27,"en":"obese","pos":"형","ko":"비만인","syn":[["overweight","과체중의"],["fat","뚱뚱한"]],"ant":[["thin","마른"],["slim","날씬한"]]},{"id":"u27-66","u":27,"en":"obesity","pos":"명","ko":"비만","syn":[["overweight","과체중"],["fatness","비만"]],"ant":[["thinness","마름"]]},{"id":"u27-67","u":27,"en":"sanitary","pos":"형","ko":"위생의; 위생적인","syn":[["hygienic","위생적인"],["clean","깨끗한"]],"ant":[["unsanitary","비위생적인"],["dirty","더러운"]]},{"id":"u27-68","u":27,"en":"sanitation","pos":"명","ko":"위생; 위생시설, 위생관리","syn":[["hygiene","위생"],["cleanliness","청결"]],"ant":[["filth","오물"]]},{"id":"u27-69","u":27,"en":"sanitize","pos":"동","ko":"위생 처리하다, 살균하다","syn":[["disinfect","소독하다"],["sterilize","살균하다"]],"ant":[["contaminate","오염시키다"]]},{"id":"u27-70","u":27,"en":"hazardous","pos":"형","ko":"(특히 건강·안전에) 위험한","syn":[["dangerous","위험한"],["risky","위험한"]],"ant":[["safe","안전한"],["harmless","무해한"]]},{"id":"u27-71","u":27,"en":"hazard","pos":"명","ko":"위험 (요소)","syn":[["danger","위험"],["risk","위험"]],"ant":[["safety","안전"]]},{"id":"u27-72","u":27,"en":"inoculate","pos":"동","ko":"예방 접종하다; (사상 등을) 주입하다","syn":[["vaccinate","예방 접종하다"],["inject","주입하다"]],"ant":[]},{"id":"u27-73","u":27,"en":"vaccinate","pos":"동","ko":"(특히 백신으로) 예방 접종하다","syn":[["inoculate","예방 접종하다"],["immunize","면역시키다"]],"ant":[]},{"id":"u27-74","u":27,"en":"vaccination","pos":"명","ko":"백신 접종, 예방 접종","syn":[["inoculation","접종"],["immunization","면역"]],"ant":[]},{"id":"u27-75","u":27,"en":"intuition","pos":"명","ko":"직관(력), 직감, 육감","syn":[["instinct","직감"],["hunch","직감"]],"ant":[["reasoning","추론"]]},{"id":"u27-76","u":27,"en":"intuitive","pos":"형","ko":"직관에 의한; 직관력이 있는","syn":[["instinctive","본능적인"],["innate","타고난"]],"ant":[["analytical","분석적인"],["reasoned","추론된"]]},{"id":"u27-77","u":27,"en":"tactile","pos":"형","ko":"촉각의; 촉감의","syn":[["touch-related","촉각의"],["palpable","만져지는"]],"ant":[]},{"id":"u27-78","u":27,"en":"acoustic","pos":"형","ko":"청각의; 음향의; 전자 장치를 쓰지 않는","syn":[["auditory","청각의"],["sound-related","음향의"]],"ant":[]},{"id":"u27-79","u":27,"en":"acoustics","pos":"명","ko":"음향학; 음향시설","syn":[["sound properties","음향 특성"]],"ant":[]},{"id":"u27-80","u":27,"en":"resonate","pos":"동","ko":"소리가 울려 퍼지다, 공명이 잘되다","syn":[["echo","울리다"],["reverberate","울려 퍼지다"]],"ant":[]},{"id":"u27-81","u":27,"en":"resonant","pos":"형","ko":"소리가 깊이 울리는","syn":[["echoing","울리는"],["reverberating","울려 퍼지는"]],"ant":[["muffled","먹먹한"]]},{"id":"u27-82","u":27,"en":"resonance","pos":"명","ko":"소리의 울림","syn":[["echo","울림"],["reverberation","반향"]],"ant":[]},{"id":"u28-01","u":28,"en":"enact","pos":"동","ko":"(법을) 제정하다; 상연하다","syn":[["legislate","입법하다"],["perform","상연하다"]],"ant":[["repeal","폐지하다"]]},{"id":"u28-02","u":28,"en":"encompass","pos":"동","ko":"둘러싸다; (많은 것을) 포함하다","syn":[["include","포함하다"],["surround","둘러싸다"]],"ant":[["exclude","제외하다"]]},{"id":"u28-03","u":28,"en":"entail","pos":"동","ko":"(필연적 결과로) 수반하다","syn":[["involve","수반하다"],["require","요구하다"]],"ant":[]},{"id":"u28-04","u":28,"en":"entrench","pos":"동","ko":"(변경이 어렵게) 단단히 자리 잡게 하다","syn":[["establish","확립하다"],["root","뿌리내리게 하다"]],"ant":[["uproot","뿌리 뽑다"]]},{"id":"u28-05","u":28,"en":"enroll","pos":"동","ko":"등록하다, 입학시키다","syn":[["register","등록하다"],["enlist","입대하다"]],"ant":[["withdraw","빼다"]]},{"id":"u28-06","u":28,"en":"entrust","pos":"동","ko":"(일을) 맡기다","syn":[["delegate","위임하다"],["commit","맡기다"]],"ant":[["withhold","맡기지 않다"]]},{"id":"u28-07","u":28,"en":"embattled","pos":"형","ko":"공세에 시달리는; 교전 중인","syn":[["besieged","포위된"],["under attack","공격받는"]],"ant":[["secure","안전한"]]},{"id":"u28-08","u":28,"en":"embed","pos":"동","ko":"(단단히) 박다, 끼워 넣다; (마음에) 깊이 새겨두다","syn":[["implant","심다"],["lodge","박다"]],"ant":[["extract","뽑아내다"]]},{"id":"u28-09","u":28,"en":"embody","pos":"동","ko":"구현하다, 구체화하다; 포함하다","syn":[["represent","구현하다"],["incorporate","포함하다"]],"ant":[]},{"id":"u28-10","u":28,"en":"embodiment","pos":"명","ko":"구체화; 전형, 본보기","syn":[["personification","전형"],["incarnation","화신"]],"ant":[]},{"id":"u28-11","u":28,"en":"embark","pos":"동","ko":"(배, 비행기에) 승선하다; (~에) 착수하다","syn":[["board","승선하다"],["begin","착수하다"]],"ant":[["disembark","하선하다"],["abandon","포기하다"]]},{"id":"u28-12","u":28,"en":"impoverish","pos":"동","ko":"가난하게 하다; 저하시키다","syn":[["bankrupt","파산시키다"],["deplete","고갈시키다"]],"ant":[["enrich","풍요롭게 하다"]]},{"id":"u28-13","u":28,"en":"automatic","pos":"형","ko":"(기계가) 자동의; 반사적인","syn":[["self-operating","자동의"],["mechanical","기계적인"]],"ant":[["manual","수동의"]]},{"id":"u28-14","u":28,"en":"automation","pos":"명","ko":"자동화","syn":[["mechanization","기계화"],["computerization","전산화"]],"ant":[["manual labor","수작업"]]},{"id":"u28-15","u":28,"en":"autonomy","pos":"명","ko":"자치권; 자주성, 자율성","syn":[["independence","독립"],["self-rule","자치"]],"ant":[["dependence","의존"],["subjection","예속"]]},{"id":"u28-16","u":28,"en":"autonomous","pos":"형","ko":"자주적인; 자율적인","syn":[["independent","독립적인"],["self-governing","자치의"]],"ant":[["dependent","의존하는"],["controlled","통제되는"]]},{"id":"u28-17","u":28,"en":"autocracy","pos":"명","ko":"독재 정치; 독재 국가","syn":[["dictatorship","독재"],["despotism","전제 정치"]],"ant":[["democracy","민주주의"]]},{"id":"u28-18","u":28,"en":"autocrat","pos":"명","ko":"전제 군주, 독재자","syn":[["dictator","독재자"],["despot","전제 군주"]],"ant":[["democrat","민주주의자"]]},{"id":"u28-19","u":28,"en":"autograph","pos":"명","ko":"(유명인의) 사인, 자필서명","syn":[["signature","서명"],["signed name","자필 이름"]],"ant":[]},{"id":"u28-20","u":28,"en":"phonograph","pos":"명","ko":"축음기, 레코드플레이어","syn":[["record player","레코드플레이어"],["gramophone","축음기"]],"ant":[]},{"id":"u28-21","u":28,"en":"calligraphy","pos":"명","ko":"서예; 달필","syn":[["penmanship","서예"],["handwriting","필체"]],"ant":[]},{"id":"u28-22","u":28,"en":"demographic","pos":"형","ko":"인구학의; 인구통계학의","syn":[["population-related","인구의"],["statistical","통계적인"]],"ant":[]},{"id":"u28-23","u":28,"en":"demographics","pos":"명","ko":"인구통계학","syn":[["population statistics","인구 통계"],["census data","인구 조사 자료"]],"ant":[]},{"id":"u28-24","u":28,"en":"polygraph","pos":"명","ko":"거짓말 탐지기","syn":[["lie detector","거짓말 탐지기"],["truth machine","진위 측정기"]],"ant":[]},{"id":"u28-25","u":28,"en":"pictogram","pos":"명","ko":"그림문자; 상형문자","syn":[["pictograph","그림문자"],["symbol","상징 기호"]],"ant":[]},{"id":"u28-26","u":28,"en":"autobiography","pos":"명","ko":"자서전","syn":[["memoir","회고록"],["life story","일대기"]],"ant":[["biography","타인 전기"]]},{"id":"u28-27","u":28,"en":"biology","pos":"명","ko":"생물학","syn":[["life science","생명과학"]],"ant":[]},{"id":"u28-28","u":28,"en":"biological","pos":"형","ko":"생물학의; 생물체의","syn":[["living","생물의"],["biotic","생물의"]],"ant":[["inorganic","무생물의"]]},{"id":"u28-29","u":28,"en":"antibiotic","pos":"명","ko":"항생제, 항생물질","syn":[["antibacterial drug","항균제"],["antimicrobial","항미생물제"]],"ant":[]},{"id":"u28-30","u":28,"en":"antibiosis","pos":"명","ko":"항생작용","syn":[["antagonistic relation","길항 관계"]],"ant":[["symbiosis","공생"]]},{"id":"u28-31","u":28,"en":"biosphere","pos":"명","ko":"생물권 (생물이 살 수 있는 지구 표면과 대기권)","syn":[["ecosystem","생태계"],["ecosphere","생물권"]],"ant":[]},{"id":"u28-32","u":28,"en":"symbiosis","pos":"명","ko":"공생(관계)","syn":[["mutualism","상리 공생"],["interdependence","상호 의존"]],"ant":[["parasitism","기생"]]},{"id":"u28-33","u":28,"en":"symbiotic","pos":"형","ko":"공생하는","syn":[["mutualistic","상리 공생의"],["interdependent","상호 의존적인"]],"ant":[["parasitic","기생의"]]},{"id":"u28-34","u":28,"en":"symbiont","pos":"명","ko":"공생자, 공생 동물","syn":[["partner organism","공생 생물"],["associate","공생체"]],"ant":[["parasite","기생 생물"]]},{"id":"u28-35","u":28,"en":"race","pos":"명","ko":"달리기; 경쟁; 급히 서두름; 경주; 경쟁; 선거전; 경마","syn":[["contest","경쟁"],["competition","경쟁"]],"ant":[]},{"id":"u28-36","u":28,"en":"reason","pos":"동","ko":"추론하다, 논리적으로 생각하다","syn":[["think","생각하다"],["deduce","추론하다"]],"ant":[["guess","추측하다"]]},{"id":"u28-37","u":28,"en":"regard","pos":"동","ko":"생각하다, 간주하다; 고려하다; 존중하다, 중요시하다","syn":[["consider","간주하다"],["respect","존중하다"]],"ant":[["ignore","무시하다"],["despise","경멸하다"]]},{"id":"u28-38","u":28,"en":"relief","pos":"명","ko":"(고통, 불안 등의) 경감(완화); 안심, 안도; 구호(품); (업무 등의) 교대자, 교대 팀","syn":[["ease","경감"],["comfort","위안"]],"ant":[["aggravation","악화"],["distress","고통"]]},{"id":"u28-39","u":28,"en":"account for","pos":"동","ko":"~에 대해 설명하다; 차지하다","syn":[["explain","설명하다"],["constitute","차지하다"]],"ant":[]},{"id":"u28-40","u":28,"en":"allow for","pos":"동","ko":"받아들이다, 고려하다","syn":[["take into account","고려하다"],["consider","고려하다"]],"ant":[["overlook","간과하다"]]},{"id":"u28-41","u":28,"en":"answer for","pos":"동","ko":"~에 대해 답변하다, 책임을 지다","syn":[["be responsible for","책임지다"],["take the blame","책임을 지다"]],"ant":[["evade","회피하다"]]},{"id":"u28-42","u":28,"en":"ask for","pos":"동","ko":"~에 대해 묻다, ~에 대해 요청하다","syn":[["request","요청하다"],["demand","요구하다"]],"ant":[["refuse","거절하다"]]},{"id":"u28-43","u":28,"en":"call for","pos":"동","ko":"~을 위해 부르다, 요구하다; 예상하다","syn":[["demand","요구하다"],["require","필요로 하다"]],"ant":[["waive","포기하다"]]},{"id":"u28-44","u":28,"en":"care for","pos":"동","ko":"~을 위해 돌보다, ~을 좋아하다","syn":[["look after","돌보다"],["like","좋아하다"]],"ant":[["neglect","소홀히 하다"],["hate","싫어하다"]]},{"id":"u28-45","u":28,"en":"insomnia","pos":"명","ko":"불면증","syn":[["sleeplessness","잠 못 듦"],["wakefulness","깨어 있음"]],"ant":[["sleep","수면"]]},{"id":"u28-46","u":28,"en":"diabetes","pos":"명","ko":"당뇨병","syn":[["diabetes mellitus","당뇨병"],["sugar disease","당뇨"]],"ant":[]},{"id":"u28-47","u":28,"en":"sharp pain","pos":"명","ko":"심한 통증","syn":[["acute pain","급성 통증"],["stabbing pain","찌르는 통증"]],"ant":[["dull ache","둔한 통증"]]},{"id":"u28-48","u":28,"en":"fatal","pos":"형","ko":"치명적인, 죽음을 초래하는","syn":[["deadly","치명적인"],["lethal","치사적인"]],"ant":[["harmless","무해한"],["curable","치료 가능한"]]},{"id":"u28-49","u":28,"en":"fatality","pos":"명","ko":"사망자; 치사율","syn":[["death","사망"],["casualty","사망자"]],"ant":[["survival","생존"]]},{"id":"u28-50","u":28,"en":"throb","pos":"동","ko":"(소리가 규칙적으로) 고동치다; 욱신거리다","syn":[["pulsate","고동치다"],["ache","욱신거리다"]],"ant":[]},{"id":"u28-51","u":28,"en":"ail","pos":"동","ko":"괴롭히다; 병들게 하다","syn":[["trouble","괴롭히다"],["afflict","괴롭히다"]],"ant":[["heal","치유하다"]]},{"id":"u28-52","u":28,"en":"ailment","pos":"명","ko":"(가볍거나 만성적인) 질병","syn":[["illness","질병"],["sickness","병"]],"ant":[["health","건강"]]},{"id":"u28-53","u":28,"en":"trauma","pos":"명","ko":"외상; 정신적 충격, 정신적 외상, 트라우마","syn":[["shock","충격"],["wound","외상"]],"ant":[["comfort","위안"]]},{"id":"u28-54","u":28,"en":"traumatic","pos":"형","ko":"정신적 외상의; 대단히 충격적인","syn":[["shocking","충격적인"],["distressing","괴로운"]],"ant":[["soothing","위로가 되는"]]},{"id":"u28-55","u":28,"en":"remedy","pos":"명","ko":"치료(약); 해결책","syn":[["cure","치료약"],["solution","해결책"]],"ant":[["poison","독"],["problem","문제"]]},{"id":"u28-56","u":28,"en":"heal","pos":"동","ko":"고치다, 치유하다","syn":[["cure","치유하다"],["mend","낫게 하다"]],"ant":[["injure","다치게 하다"],["worsen","악화시키다"]]},{"id":"u28-57","u":28,"en":"alleviate","pos":"동","ko":"완화하다","syn":[["relieve","완화하다"],["ease","덜어주다"]],"ant":[["aggravate","악화시키다"]]},{"id":"u28-58","u":28,"en":"alleviation","pos":"명","ko":"완화","syn":[["relief","경감"],["easing","완화"]],"ant":[["aggravation","악화"]]},{"id":"u28-59","u":28,"en":"sterilize","pos":"동","ko":"살균(소독)하다","syn":[["disinfect","소독하다"],["sanitize","살균하다"]],"ant":[["contaminate","오염시키다"]]},{"id":"u28-60","u":28,"en":"sterile","pos":"형","ko":"소독한; 척박한; 불임의","syn":[["germ-free","무균의"],["barren","척박한"]],"ant":[["fertile","비옥한"],["contaminated","오염된"]]},{"id":"u28-61","u":28,"en":"hospitalize","pos":"동","ko":"입원시키다","syn":[["admit","입원시키다"],["put in hospital","입원시키다"]],"ant":[["discharge","퇴원시키다"]]},{"id":"u28-62","u":28,"en":"hospitalization","pos":"명","ko":"입원; 입원 기간","syn":[["admission","입원"],["confinement","입원"]],"ant":[["discharge","퇴원"]]},{"id":"u28-63","u":28,"en":"irreparable","pos":"형","ko":"(손실, 부상 등이) 회복할 수 없는","syn":[["irrecoverable","회복 불가한"],["irreversible","되돌릴 수 없는"]],"ant":[["repairable","수리 가능한"],["reversible","되돌릴 수 있는"]]},{"id":"u28-64","u":28,"en":"dose","pos":"명","ko":"(약의) 복용량","syn":[["dosage","복용량"],["amount","양"]],"ant":[]},{"id":"u28-65","u":28,"en":"dosage","pos":"명","ko":"(약의) 복용량","syn":[["dose","복용량"],["amount","양"]],"ant":[]},{"id":"u28-66","u":28,"en":"abuse","pos":"명","ko":"남용, 오용; 학대","syn":[["misuse","남용"],["mistreatment","학대"]],"ant":[["proper use","올바른 사용"],["care","보호"]]},{"id":"u28-67","u":28,"en":"abusive","pos":"형","ko":"남용하는, 오용하는; 모욕적인","syn":[["insulting","모욕적인"],["cruel","잔인한"]],"ant":[["kind","친절한"],["respectful","존중하는"]]},{"id":"u28-68","u":28,"en":"ingest","pos":"동","ko":"(음식, 약 등을) 삼키다, 먹다","syn":[["swallow","삼키다"],["consume","섭취하다"]],"ant":[["vomit","토하다"]]},{"id":"u28-69","u":28,"en":"side effect","pos":"명","ko":"부작용","syn":[["adverse effect","역효과"],["aftereffect","후유증"]],"ant":[["main effect","주효과"]]},{"id":"u28-70","u":28,"en":"medicinal","pos":"형","ko":"약효가 있는","syn":[["healing","치유의"],["therapeutic","치료의"]],"ant":[["harmful","해로운"]]},{"id":"u28-71","u":28,"en":"placebo","pos":"명","ko":"플라세보, 위약 (약효가 없는데 있는 것처럼 하여 투여하는 가짜 약)","syn":[["dummy drug","가짜 약"],["inactive pill","효능 없는 약"]],"ant":[["active drug","실제 약"]]},{"id":"u29-01","u":29,"en":"benevolent","pos":"형","ko":"자애로운, 인정 많은","syn":[["kind","친절한"],["charitable","자애로운"]],"ant":[["malevolent","악의적인"],["cruel","잔인한"]]},{"id":"u29-02","u":29,"en":"benefactor","pos":"명","ko":"선행자; 기부자, 후원자","syn":[["donor","기부자"],["patron","후원자"]],"ant":[["beneficiary","수혜자"]]},{"id":"u29-03","u":29,"en":"benefaction","pos":"명","ko":"기부금, 후원금","syn":[["donation","기부금"],["contribution","기부"]],"ant":[]},{"id":"u29-04","u":29,"en":"beneficent","pos":"형","ko":"선행하는; 자비로운","syn":[["charitable","자선의"],["generous","관대한"]],"ant":[["harmful","해로운"]]},{"id":"u29-05","u":29,"en":"beneficence","pos":"명","ko":"선행, 자선","syn":[["generosity","관대함"],["charity","자선"]],"ant":[["malice","악의"]]},{"id":"u29-06","u":29,"en":"beneficial","pos":"형","ko":"유익한, 이로운","syn":[["helpful","도움이 되는"],["advantageous","유리한"]],"ant":[["harmful","해로운"],["detrimental","해로운"]]},{"id":"u29-07","u":29,"en":"beneficiary","pos":"명","ko":"수혜자; (유산) 수령인","syn":[["recipient","수령인"],["heir","상속인"]],"ant":[["benefactor","후원자"]]},{"id":"u29-08","u":29,"en":"malady","pos":"명","ko":"(만성적인)병; 심각한 문제, 병폐","syn":[["illness","병"],["disease","질병"]],"ant":[["remedy","치료법"]]},{"id":"u29-09","u":29,"en":"maladaptive","pos":"형","ko":"순응성이 없는, 부적응의","syn":[["dysfunctional","기능 장애의"],["unsuitable","부적합한"]],"ant":[["adaptive","적응적인"]]},{"id":"u29-10","u":29,"en":"malefactor","pos":"명","ko":"악인, 악한","syn":[["criminal","범인"],["villain","악당"]],"ant":[["benefactor","선행자"]]},{"id":"u29-11","u":29,"en":"malnutrition","pos":"명","ko":"영양실조(증)","syn":[["undernourishment","영양 부족"],["poor nutrition","영양 불량"]],"ant":[["good nutrition","좋은 영양"]]},{"id":"u29-12","u":29,"en":"maltreat","pos":"동","ko":"학대하다, 혹사하다","syn":[["abuse","학대하다"],["mistreat","학대하다"]],"ant":[["care for","보살피다"]]},{"id":"u29-13","u":29,"en":"malevolent","pos":"형","ko":"악의적인","syn":[["malicious","악의적인"],["spiteful","앙심 찬"]],"ant":[["benevolent","자애로운"],["kind","친절한"]]},{"id":"u29-14","u":29,"en":"malice","pos":"명","ko":"악의, 적의","syn":[["spite","악의"],["ill will","적의"]],"ant":[["goodwill","호의"]]},{"id":"u29-15","u":29,"en":"malicious","pos":"형","ko":"악의적인","syn":[["spiteful","악의적인"],["vicious","악독한"]],"ant":[["kind","친절한"],["benign","인자한"]]},{"id":"u29-16","u":29,"en":"malignant","pos":"형","ko":"악의에 찬; (종양·병이) 악성의","syn":[["cancerous","악성의"],["malevolent","악의적인"]],"ant":[["benign","양성의"]]},{"id":"u29-17","u":29,"en":"malpractice","pos":"명","ko":"(전문 직종에서의) 위법 행위, 의료 과실","syn":[["negligence","과실"],["misconduct","위법 행위"]],"ant":[["due care","적절한 주의"]]},{"id":"u29-18","u":29,"en":"malformation","pos":"명","ko":"(몸의) 기형 (상태)","syn":[["deformity","기형"],["abnormality","이상"]],"ant":[["normality","정상"]]},{"id":"u29-19","u":29,"en":"misbehave","pos":"동","ko":"못된 짓을 하다, 비행을 저지르다","syn":[["act up","말썽 부리다"],["misconduct oneself","비행을 저지르다"]],"ant":[["behave","예의 바르게 굴다"]]},{"id":"u29-20","u":29,"en":"misbehavior","pos":"명","ko":"버릇없음; 비행, 부정행위","syn":[["misconduct","비행"],["naughtiness","말썽"]],"ant":[["good behavior","선행"]]},{"id":"u29-21","u":29,"en":"misconception","pos":"명","ko":"(옳지 못한 정보에 근거한) 오해; 잘못된 통념","syn":[["misunderstanding","오해"],["fallacy","오류"]],"ant":[["fact","사실"],["truth","진실"]]},{"id":"u29-22","u":29,"en":"mishap","pos":"명","ko":"작은 사고, 불행","syn":[["accident","사고"],["misfortune","불운"]],"ant":[["success","성공"]]},{"id":"u29-23","u":29,"en":"mislead","pos":"동","ko":"잘못 인도하다; 오해하게 하다, 속이다","syn":[["deceive","속이다"],["misdirect","그릇 인도하다"]],"ant":[["guide","바르게 인도하다"],["enlighten","깨우치다"]]},{"id":"u29-24","u":29,"en":"misplace","pos":"동","ko":"제자리에 두지 않다","syn":[["mislay","잃어버리다"],["lose","잃다"]],"ant":[["find","찾다"]]},{"id":"u29-25","u":29,"en":"misplaced","pos":"형","ko":"부적절한, 잘못된","syn":[["inappropriate","부적절한"],["misguided","그릇된"]],"ant":[["appropriate","적절한"]]},{"id":"u29-26","u":29,"en":"misdirect","pos":"동","ko":"엉뚱한 곳으로 보내다; 적절하지 못하게 이용하다","syn":[["misguide","그릇 인도하다"],["misroute","잘못 보내다"]],"ant":[["direct","바르게 안내하다"]]},{"id":"u29-27","u":29,"en":"benediction","pos":"명","ko":"축복; 축복 기도","syn":[["blessing","축복"],["benison","축복"]],"ant":[["malediction","저주"]]},{"id":"u29-28","u":29,"en":"malediction","pos":"명","ko":"저주, 비방","syn":[["curse","저주"],["imprecation","저주"]],"ant":[["benediction","축복"]]},{"id":"u29-29","u":29,"en":"dictate","pos":"동","ko":"받아쓰게 하다; 지시하다, 명령하다; 영향을 주다","syn":[["command","명령하다"],["prescribe","지시하다"]],"ant":[["obey","따르다"]]},{"id":"u29-30","u":29,"en":"dictation","pos":"명","ko":"받아쓰기","syn":[["transcription","받아쓰기"],["note-taking","받아 적기"]],"ant":[]},{"id":"u29-31","u":29,"en":"dictator","pos":"명","ko":"독재자","syn":[["tyrant","폭군"],["despot","전제 군주"]],"ant":[["democrat","민주주의자"]]},{"id":"u29-32","u":29,"en":"dictatorship","pos":"명","ko":"독재(정권)","syn":[["tyranny","폭정"],["autocracy","독재"]],"ant":[["democracy","민주주의"]]},{"id":"u29-33","u":29,"en":"diction","pos":"명","ko":"발음; 말투; 어휘 선택","syn":[["enunciation","발음"],["wording","어휘 선택"]],"ant":[]},{"id":"u29-34","u":29,"en":"predict","pos":"동","ko":"예측하다, 예언하다","syn":[["forecast","예측하다"],["foresee","내다보다"]],"ant":[]},{"id":"u29-35","u":29,"en":"prediction","pos":"명","ko":"예측, 예언","syn":[["forecast","예측"],["projection","예상"]],"ant":[]},{"id":"u29-36","u":29,"en":"refer to","pos":"동","ko":"~을 참고하다; ~에게 문의하다; ~에 관하여 언급하다, 설명하다; 가리키다, 나타내다","syn":[["consult","참고하다"],["mention","언급하다"]],"ant":[]},{"id":"u29-37","u":29,"en":"reference","pos":"명","ko":"언급; (정보를 얻기위해) 찾아봄, 참고, 참조; 참고문헌; 추천서","syn":[["mention","언급"],["citation","인용"]],"ant":[]},{"id":"u29-38","u":29,"en":"represent","pos":"동","ko":"나타내다; 상징하다; 대리하다, 대표하다; 표현하다, 묘사하다; (분명히) 말하다, (의견을) 제기하다","syn":[["stand for","나타내다"],["symbolize","상징하다"]],"ant":[]},{"id":"u29-39","u":29,"en":"resolve","pos":"동","ko":"분해하다; 해결하다; 결심하다, 결의하다","syn":[["settle","해결하다"],["decide","결심하다"]],"ant":[["waver","망설이다"]]},{"id":"u29-40","u":29,"en":"feel for","pos":"동","ko":"~을 느끼다, ~을 (찾으려고) 만져보다; 공감하다; 더듬어 찾다","syn":[["sympathize with","공감하다"],["grope for","더듬어 찾다"]],"ant":[]},{"id":"u29-41","u":29,"en":"go for","pos":"동","ko":"~에게 가다; 좋아하다; 해당되다; 선택하다","syn":[["choose","선택하다"],["favor","선호하다"]],"ant":[["reject","거절하다"]]},{"id":"u29-42","u":29,"en":"long for","pos":"동","ko":"~을 추구하여 원하다; 갈망하다","syn":[["yearn for","갈망하다"],["crave","갈망하다"]],"ant":[["dread","몹시 싫어하다"]]},{"id":"u29-43","u":29,"en":"make for","pos":"동","ko":"~을 위해 만들다, ~을 향해 가다; 도움이 되다; ~쪽으로 가다","syn":[["head for","향해 가다"],["contribute to","기여하다"]],"ant":[["leave","떠나다"]]},{"id":"u29-44","u":29,"en":"speak for","pos":"동","ko":"~을 대신하여 말하다; 대변하다","syn":[["represent","대변하다"],["act for","대리하다"]],"ant":[]},{"id":"u29-45","u":29,"en":"stand for","pos":"동","ko":"~을 대신하여 서 있다; 의미하다; 지지하다","syn":[["mean","의미하다"],["support","지지하다"]],"ant":[["oppose","반대하다"]]},{"id":"u29-46","u":29,"en":"chore","pos":"명","ko":"(정기적으로 하는) 일; 하기 싫은 일; 심부름","syn":[["task","일"],["errand","심부름"]],"ant":[]},{"id":"u29-47","u":29,"en":"junk","pos":"명","ko":"쓸모없는 물건, 폐물","syn":[["rubbish","쓰레기"],["trash","잡동사니"]],"ant":[["treasure","보물"]]},{"id":"u29-48","u":29,"en":"clothing","pos":"명","ko":"의류","syn":[["clothes","옷"],["apparel","의복"]],"ant":[]},{"id":"u29-49","u":29,"en":"ragged","pos":"형","ko":"누더기가 된; (표면이) 고르지 못한","syn":[["tattered","누더기의"],["shabby","초라한"]],"ant":[["neat","말끔한"]]},{"id":"u29-50","u":29,"en":"drape","pos":"동","ko":"(옷, 천 등을 느슨하게) 걸치다, 씌우다","syn":[["hang","걸다"],["cover","덮다"]],"ant":[["remove","벗기다"]]},{"id":"u29-51","u":29,"en":"fad","pos":"명","ko":"(일시적인) 유행","syn":[["craze","열풍"],["trend","유행"]],"ant":[["tradition","전통"]]},{"id":"u29-52","u":29,"en":"fabric","pos":"명","ko":"직물, 천; 구조","syn":[["cloth","천"],["textile","직물"]],"ant":[]},{"id":"u29-53","u":29,"en":"recipe","pos":"명","ko":"조리법","syn":[["cooking instructions","조리법"],["formula","비법"]],"ant":[]},{"id":"u29-54","u":29,"en":"season","pos":"명","ko":"계절","syn":[["time of year","계절"],["period","시기"]],"ant":[]},{"id":"u29-55","u":29,"en":"grain","pos":"명","ko":"곡물; 낟알; 티끌; (천 등의) 결","syn":[["cereal","곡물"],["seed","씨앗"]],"ant":[]},{"id":"u29-56","u":29,"en":"granular","pos":"형","ko":"낟알의; 오돌토돌한","syn":[["grainy","알갱이의"],["coarse","거친"]],"ant":[["smooth","매끄러운"]]},{"id":"u29-57","u":29,"en":"grind","pos":"동","ko":"(곡식을) 분쇄하다; (날을) 갈다","syn":[["crush","으깨다"],["mill","갈다"]],"ant":[]},{"id":"u29-58","u":29,"en":"dietary","pos":"형","ko":"음식물의; 식이 요법의","syn":[["nutritional","영양의"],["diet-related","식이의"]],"ant":[]},{"id":"u29-59","u":29,"en":"portion","pos":"명","ko":"부분; (음식의) 1인분","syn":[["part","부분"],["serving","1인분"]],"ant":[["whole","전체"]]},{"id":"u29-60","u":29,"en":"gourmet","pos":"명","ko":"미식가, 식도락가","syn":[["epicure","미식가"],["foodie","미식가"]],"ant":[]},{"id":"u29-61","u":29,"en":"sip","pos":"동","ko":"(음료를) 홀짝거리다","syn":[["taste","맛보다"],["drink slowly","천천히 마시다"]],"ant":[["gulp","꿀꺽 마시다"]]},{"id":"u29-62","u":29,"en":"fast","pos":"동","ko":"단식하다, 금식하다","syn":[["abstain from food","음식을 삼가다"],["go hungry","굶다"]],"ant":[["feast","잔치하다"]]},{"id":"u29-63","u":29,"en":"fasting","pos":"명","ko":"단식, 금식","syn":[["abstinence","금식"],["not eating","먹지 않음"]],"ant":[["feasting","포식"]]},{"id":"u29-64","u":29,"en":"edible","pos":"형","ko":"먹을 수 있는","syn":[["eatable","먹을 수 있는"],["safe to eat","먹어도 되는"]],"ant":[["inedible","먹을 수 없는"],["poisonous","독이 있는"]]},{"id":"u29-65","u":29,"en":"succulent","pos":"형","ko":"즙이 많은","syn":[["juicy","즙이 많은"],["moist","촉촉한"]],"ant":[["dry","마른"]]},{"id":"u29-66","u":29,"en":"nourish","pos":"동","ko":"영양분을 공급하다","syn":[["feed","먹이다"],["sustain","기르다"]],"ant":[["starve","굶기다"]]},{"id":"u29-67","u":29,"en":"nourishment","pos":"명","ko":"영양(분)","syn":[["nutrition","영양"],["sustenance","양식"]],"ant":[]},{"id":"u29-68","u":29,"en":"nourishing","pos":"형","ko":"자양분이 많은","syn":[["nutritious","영양가 있는"],["wholesome","건강에 좋은"]],"ant":[["unhealthy","건강에 해로운"]]},{"id":"u29-69","u":29,"en":"feast","pos":"명","ko":"연회, 잔치","syn":[["banquet","연회"],["celebration","축하연"]],"ant":[["famine","굶주림"]]},{"id":"u30-01","u":30,"en":"monotone","pos":"명","ko":"단조로운 소리","syn":[["flat tone","평탄한 음"],["drone","단조로운 소리"]],"ant":[["varied tone","변화 있는 음"]]},{"id":"u30-02","u":30,"en":"monotony","pos":"명","ko":"단조로움","syn":[["sameness","똑같음"],["tedium","지루함"]],"ant":[["variety","다양함"]]},{"id":"u30-03","u":30,"en":"monotonous","pos":"형","ko":"단조로운, 지루한","syn":[["repetitive","반복적인"],["tedious","지루한"]],"ant":[["varied","다채로운"],["exciting","흥미진진한"]]},{"id":"u30-04","u":30,"en":"monopoly","pos":"명","ko":"(시장의) 독점; 전매권","syn":[["exclusive control","독점"],["domination","지배"]],"ant":[["competition","경쟁"]]},{"id":"u30-05","u":30,"en":"monopolize","pos":"동","ko":"독점하다","syn":[["control","독차지하다"],["corner","독점하다"]],"ant":[["share","나눠 가지다"]]},{"id":"u30-06","u":30,"en":"monopolist","pos":"명","ko":"독점기업, 전매자","syn":[["sole trader","독점 사업자"],["monopolizer","독점자"]],"ant":[["competitor","경쟁자"]]},{"id":"u30-07","u":30,"en":"monolingual","pos":"형","ko":"단일 언어의","syn":[["one-language","한 언어의"],["unilingual","단일 언어의"]],"ant":[["multilingual","다언어의"],["bilingual","이중 언어의"]]},{"id":"u30-08","u":30,"en":"monogamous","pos":"형","ko":"일부일처의","syn":[["one-partner","한 배우자만 두는"],["faithful to one partner","한 사람에게 충실한"]],"ant":[["polygamous","일부다처의"]]},{"id":"u30-09","u":30,"en":"monogamy","pos":"명","ko":"일부일처제","syn":[["one-spouse marriage","일부일처 혼인"],["single partnership","단일 배우자 관계"]],"ant":[["polygamy","일부다처제"]]},{"id":"u30-10","u":30,"en":"monoxide","pos":"명","ko":"일산화물","syn":[["one-oxygen compound","산소 하나의 화합물"]],"ant":[]},{"id":"u30-11","u":30,"en":"unanimous","pos":"형","ko":"만장일치의","syn":[["undivided","이견이 없는"],["united","일치된"]],"ant":[["divided","의견이 갈린"],["split","분열된"]]},{"id":"u30-12","u":30,"en":"unify","pos":"동","ko":"통합하다, 통일하다","syn":[["unite","통일하다"],["merge","통합하다"]],"ant":[["divide","분열시키다"],["separate","분리하다"]]},{"id":"u30-13","u":30,"en":"unification","pos":"명","ko":"통일","syn":[["union","통합"],["merger","합병"]],"ant":[["division","분열"]]},{"id":"u30-14","u":30,"en":"unity","pos":"명","ko":"통합, 통일(성)","syn":[["oneness","하나됨"],["harmony","조화"]],"ant":[["division","분열"],["discord","불화"]]},{"id":"u30-15","u":30,"en":"unilateral","pos":"형","ko":"일방적인, 단독의","syn":[["one-sided","일방적인"],["independent","단독의"]],"ant":[["multilateral","다자간의"],["joint","공동의"]]},{"id":"u30-16","u":30,"en":"dual","pos":"형","ko":"두 부분으로 된, 이중의","syn":[["double","두 배의"],["twofold","두 겹의"]],"ant":[["single","단일한"]]},{"id":"u30-17","u":30,"en":"duality","pos":"명","ko":"이중성","syn":[["twofold nature","두 가지 성질"],["dichotomy","이분법"]],"ant":[["unity","단일성"]]},{"id":"u30-18","u":30,"en":"duplicate","pos":"동","ko":"복사하다, 복제하다","syn":[["copy","복사하다"],["replicate","복제하다"]],"ant":[["originate","원본을 만들다"]]},{"id":"u30-19","u":30,"en":"duplicity","pos":"명","ko":"이중성, 표리부동","syn":[["deceit","기만"],["double-dealing","표리부동"]],"ant":[["honesty","정직"]]},{"id":"u30-20","u":30,"en":"binary","pos":"형","ko":"2진법의; 2진수의; 두 부분으로 이루어진","syn":[["twofold","둘로 된"],["dual","이중의"]],"ant":[["single","단일한"]]},{"id":"u30-21","u":30,"en":"binoculars","pos":"명","ko":"쌍안경","syn":[["field glasses","쌍안경"],["spyglasses","망원경"]],"ant":[]},{"id":"u30-22","u":30,"en":"biannual","pos":"형","ko":"연 2회의","syn":[["twice-yearly","연 2회의"],["semiannual","반년마다의"]],"ant":[["annual","연 1회의"]]},{"id":"u30-23","u":30,"en":"annual","pos":"형","ko":"매년의; 연간의","syn":[["yearly","매년의"],["once-a-year","1년에 한 번의"]],"ant":[]},{"id":"u30-24","u":30,"en":"annually","pos":"부","ko":"매년; 일 년에 한 번","syn":[["yearly","매년"],["every year","해마다"]],"ant":[]},{"id":"u30-25","u":30,"en":"annals","pos":"명","ko":"연대기; 연보","syn":[["chronicles","연대기"],["records","기록"]],"ant":[]},{"id":"u30-26","u":30,"en":"anniversary","pos":"명","ko":"(매년의) 기념일","syn":[["commemoration day","기념일"],["yearly memorial","연례 기념일"]],"ant":[]},{"id":"u30-27","u":30,"en":"centennial","pos":"명","ko":"100주년","syn":[["hundredth anniversary","100주년"],["centenary","100주년"]],"ant":[]},{"id":"u30-28","u":30,"en":"millennium","pos":"명","ko":"천 년; 새로운 천 년이 시작되는 시기","syn":[["a thousand years","천 년"],["thousand-year period","천 년 기간"]],"ant":[]},{"id":"u30-29","u":30,"en":"perennial","pos":"형","ko":"영원한; 계속 반복되는; (식물이) 다년생인","syn":[["perpetual","영원한"],["recurring","반복되는"]],"ant":[["temporary","일시적인"],["annual","일년생의"]]},{"id":"u30-30","u":30,"en":"biped","pos":"명","ko":"두발짐승","syn":[["two-footed animal","두 발 동물"],["two-legged creature","두 다리 생물"]],"ant":[["quadruped","네발짐승"]]},{"id":"u30-31","u":30,"en":"peddle","pos":"동","ko":"(물건을) 팔러 다니다, 행상하다","syn":[["hawk","행상하다"],["sell","팔다"]],"ant":[["buy","사다"]]},{"id":"u30-32","u":30,"en":"peddler","pos":"명","ko":"행상; 잡상인","syn":[["hawker","행상인"],["vendor","판매인"]],"ant":[]},{"id":"u30-33","u":30,"en":"pedestrian","pos":"명","ko":"보행자","syn":[["walker","걷는 사람"],["foot traveler","걸어 다니는 사람"]],"ant":[["driver","운전자"]]},{"id":"u30-34","u":30,"en":"pedestal","pos":"명","ko":"받침대; 기초, 근거","syn":[["base","받침"],["stand","받침대"]],"ant":[]},{"id":"u30-35","u":30,"en":"expedition","pos":"명","ko":"탐험(대), 원정대","syn":[["exploration","탐험"],["journey","여정"]],"ant":[]},{"id":"u30-36","u":30,"en":"impede","pos":"동","ko":"(진행을) 방해하다","syn":[["hinder","방해하다"],["obstruct","막다"]],"ant":[["expedite","촉진하다"],["facilitate","용이하게 하다"]]},{"id":"u30-37","u":30,"en":"impediment","pos":"명","ko":"장애(물)","syn":[["obstacle","장애물"],["hindrance","방해"]],"ant":[["aid","도움"]]},{"id":"u30-38","u":30,"en":"scale","pos":"명","ko":"비늘; 치석 (특히 다른 것과 비교해서 본) 규모, 범위; (측정용) 등급; 저울","syn":[["size","규모"],["extent","범위"]],"ant":[]},{"id":"u30-39","u":30,"en":"settle","pos":"동","ko":"정착하다; 직업에 종사하게 하다; (마음 등을) 진정시키다; 결정하다, 결심하다; (주어야 할 돈을) 지불하다, 정산하다","syn":[["establish","정착시키다"],["resolve","해결하다"]],"ant":[["roam","떠돌다"],["disturb","어지럽히다"]]},{"id":"u30-40","u":30,"en":"serve","pos":"동","ko":"(식당 등에서 음식을) 제공하다, 상에 차려주다; (상품·서비스를) 제공하다; 도움이 되다, 기여하다; (특정 용도로) 이용할 수 있다, 적합하다; (사람·국가 등을 위해) 일하다, 복무하다; (교도소에서) 복역하다; (테니스 등에서) 서브를 넣다","syn":[["provide","제공하다"],["assist","돕다"]],"ant":[["refuse","거절하다"]]},{"id":"u30-41","u":30,"en":"sound","pos":"명","ko":"소리","syn":[["noise","소리"],["tone","음"]],"ant":[["silence","침묵"]]},{"id":"u30-42","u":30,"en":"come across","pos":"동","ko":"오다가 서로 교차하다; 우연히 보게 되다; 이해되다; 인상을 주다","syn":[["encounter","마주치다"],["find","발견하다"]],"ant":[]},{"id":"u30-43","u":30,"en":"get across","pos":"동","ko":"~을 건너서 옮기다; 이해시키다","syn":[["convey","전달하다"],["communicate","전달하다"]],"ant":[["confuse","혼란시키다"]]},{"id":"u30-44","u":30,"en":"run across","pos":"동","ko":"가다가 서로 교차하다; 우연히 발견하다","syn":[["come upon","우연히 만나다"],["stumble on","우연히 발견하다"]],"ant":[]},{"id":"u30-45","u":30,"en":"go against","pos":"동","ko":"~에 맞서서 가다; 거스르다; 불리하다; 어긋나다","syn":[["oppose","거스르다"],["contradict","어긋나다"]],"ant":[["support","지지하다"],["comply with","따르다"]]},{"id":"u30-46","u":30,"en":"reside","pos":"동","ko":"(특정한 곳에) 살다, 거주하다","syn":[["live","살다"],["dwell","거주하다"]],"ant":[["leave","떠나다"]]},{"id":"u30-47","u":30,"en":"residence","pos":"명","ko":"거주(지)","syn":[["home","주거"],["dwelling","거처"]],"ant":[]},{"id":"u30-48","u":30,"en":"resident","pos":"명","ko":"거주자","syn":[["inhabitant","주민"],["dweller","거주자"]],"ant":[["visitor","방문객"],["outsider","외부인"]]},{"id":"u30-49","u":30,"en":"residential","pos":"형","ko":"거주하기 좋은","syn":[["suburban","주거의"],["housing","주거용의"]],"ant":[["commercial","상업의"],["industrial","산업의"]]},{"id":"u30-50","u":30,"en":"inhabit","pos":"동","ko":"살다, 서식하다","syn":[["occupy","거주하다"],["populate","서식하다"]],"ant":[["vacate","비우다"]]},{"id":"u30-51","u":30,"en":"inhabitant","pos":"명","ko":"주민; 서식 동물","syn":[["resident","주민"],["dweller","거주자"]],"ant":[["visitor","방문객"]]},{"id":"u30-52","u":30,"en":"inhabitable","pos":"형","ko":"살기에 적합한","syn":[["livable","살 만한"],["habitable","거주 가능한"]],"ant":[["uninhabitable","살 수 없는"]]},{"id":"u30-53","u":30,"en":"ventilate","pos":"동","ko":"환기하다","syn":[["air","환기하다"],["freshen","환기시키다"]],"ant":[["stifle","질식시키다"]]},{"id":"u30-54","u":30,"en":"ventilation","pos":"명","ko":"통풍; 환기","syn":[["airing","환기"],["air circulation","공기 순환"]],"ant":[["stagnation","정체"]]},{"id":"u30-55","u":30,"en":"vent","pos":"명","ko":"통풍구","syn":[["opening","구멍"],["outlet","배출구"]],"ant":[]},{"id":"u30-56","u":30,"en":"illumination","pos":"명","ko":"조명; 계몽","syn":[["lighting","조명"],["enlightenment","계몽"]],"ant":[["darkness","어둠"]]},{"id":"u30-57","u":30,"en":"insulate","pos":"동","ko":"절연 처리를 하다, 단열 처리를 하다, 방음 처리를 하다; 격리하다","syn":[["isolate","격리하다"],["protect","보호하다"]],"ant":[["expose","노출시키다"]]},{"id":"u30-58","u":30,"en":"insulation","pos":"명","ko":"절연; 절연체","syn":[["isolation","격리"],["protection","보호"]],"ant":[["exposure","노출"]]},{"id":"u30-59","u":30,"en":"cozy","pos":"형","ko":"편안한; 안이한","syn":[["comfortable","아늑한"],["snug","아늑한"]],"ant":[["uncomfortable","불편한"]]},{"id":"u30-60","u":30,"en":"spacious","pos":"형","ko":"(방·건물이) 널찍한","syn":[["roomy","넓은"],["large","넓은"]],"ant":[["cramped","비좁은"],["narrow","좁은"]]},{"id":"u30-61","u":30,"en":"tenant","pos":"명","ko":"세입자, 임차인","syn":[["renter","임차인"],["occupant","거주자"]],"ant":[["landlord","집주인"]]},{"id":"u30-62","u":30,"en":"estate","pos":"명","ko":"사유지; 재산","syn":[["property","재산"],["land","토지"]],"ant":[]},{"id":"u30-63","u":30,"en":"lease","pos":"명","ko":"임대차 계약","syn":[["rental agreement","임대차 계약"],["tenancy","임차"]],"ant":[]},{"id":"u30-64","u":30,"en":"rent","pos":"명","ko":"집세, 임차료","syn":[["payment","임대료"],["fee","요금"]],"ant":[]},{"id":"u30-65","u":30,"en":"rental","pos":"명","ko":"임대(료); 임대료","syn":[["hire","임대"],["lease payment","임대료"]],"ant":[]},{"id":"u30-66","u":30,"en":"utility","pos":"명","ko":"유용; (수도·전기 등의) 공익사업","syn":[["usefulness","유용함"],["public service","공익사업"]],"ant":[["uselessness","무용함"]]},{"id":"u30-67","u":30,"en":"furnish","pos":"동","ko":"(가구를) 비치하다","syn":[["equip","갖추다"],["supply","공급하다"]],"ant":[["strip","비우다"]]},{"id":"u30-68","u":30,"en":"furnished","pos":"형","ko":"가구가 비치된","syn":[["equipped","갖춰진"],["supplied","비치된"]],"ant":[["unfurnished","가구 없는"]]},{"id":"u30-69","u":30,"en":"furnishing","pos":"명","ko":"(집, 방의) 가구","syn":[["furniture","가구"],["fittings","설비"]],"ant":[]},{"id":"u30-70","u":30,"en":"clog","pos":"동","ko":"막다; 막히다","syn":[["block","막다"],["obstruct","막다"]],"ant":[["clear","뚫다"]]},{"id":"u30-71","u":30,"en":"leak","pos":"명","ko":"새는 곳, 새는 틈; 누설","syn":[["drip","방울져 샘"],["seepage","스며든 것"]],"ant":[]},{"id":"u30-72","u":30,"en":"leakage","pos":"명","ko":"누출","syn":[["seepage","누출"],["escape","유출"]],"ant":[]},{"id":"u30-73","u":30,"en":"leaky","pos":"형","ko":"새는, 구멍이 난","syn":[["leaking","새는"],["porous","구멍이 많은"]],"ant":[["sealed","밀봉된"]]},{"id":"u30-74","u":30,"en":"mow","pos":"동","ko":"(잔디를) 깎다; (풀 등을) 베다","syn":[["cut","베다"],["trim","다듬다"]],"ant":[]},{"id":"u30-75","u":30,"en":"mower","pos":"명","ko":"(잔디) 깎는 기계","syn":[["lawnmower","잔디 깎는 기계"],["cutter","깎는 기계"]],"ant":[]},{"id":"u30-76","u":30,"en":"trim","pos":"동","ko":"다듬다; 장식하다","syn":[["cut","다듬다"],["decorate","장식하다"]],"ant":[]},{"id":"u30-77","u":30,"en":"trimming","pos":"명","ko":"(테두리 등의) 장식; 곁들이는 음식","syn":[["decoration","장식"],["garnish","고명"]],"ant":[]},{"id":"u30-78","u":30,"en":"decorate","pos":"동","ko":"장식하다","syn":[["adorn","장식하다"],["ornament","장식하다"]],"ant":[["strip","벗기다"]]},{"id":"u30-79","u":30,"en":"decoration","pos":"명","ko":"장식(품)","syn":[["ornament","장식품"],["adornment","장식"]],"ant":[]},{"id":"u30-80","u":30,"en":"decorative","pos":"형","ko":"장식용의","syn":[["ornamental","장식의"],["adorning","장식하는"]],"ant":[["functional","기능적인"]]},{"id":"u30-81","u":30,"en":"decor","pos":"명","ko":"(실내) 장식","syn":[["interior design","실내 장식"],["decoration","장식"]],"ant":[]},{"id":"u30-82","u":30,"en":"install","pos":"동","ko":"설치하다","syn":[["set up","설치하다"],["fit","장착하다"]],"ant":[["remove","철거하다"]]},{"id":"u30-83","u":30,"en":"installation","pos":"명","ko":"설비, 설치","syn":[["setup","설치"],["fitting","설비"]],"ant":[["removal","철거"]]},{"id":"u30-84","u":30,"en":"drain","pos":"동","ko":"물을 빼다; 따라내다","syn":[["empty","비우다"],["draw off","빼내다"]],"ant":[["fill","채우다"]]},{"id":"u30-85","u":30,"en":"drainage","pos":"명","ko":"배수 (시설)","syn":[["sewerage","배수 설비"],["outflow","배출"]],"ant":[["flooding","범람"]]},{"id":"u30-86","u":30,"en":"drained","pos":"형","ko":"진이 빠진","syn":[["exhausted","기진맥진한"],["depleted","고갈된"]],"ant":[["energized","기운찬"]]}]};
+const WORDS = DATA.words, UNITS = DATA.units;
+const WBY = new Map(WORDS.map(w => [w.id, w]));
+
+/* ---------- saved study state (one key per word) ---------- */
+const KS = 'vb1:s:', KT = 'vb1:t:';
+const ST = new Map();      // id -> 'k' | 'u'
+const STAR = new Set();
+(function loadSaved(){
+  try{
+    for (let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i);
+      if (!k) continue;
+      if (k.indexOf(KS) === 0){ const v = localStorage.getItem(k); if (v) ST.set(k.slice(KS.length), v); }
+      else if (k.indexOf(KT) === 0){ STAR.add(k.slice(KT.length)); }
+    }
+  }catch(e){}
+})();
+function statusOf(id){ return ST.get(id) || ''; }
+function setStatus(id, v){
+  try{ if (!v){ localStorage.removeItem(KS + id); ST.delete(id); } else { localStorage.setItem(KS + id, v); ST.set(id, v); } }catch(e){}
+  paintHeader();
+}
+function isStar(id){ return STAR.has(id); }
+function toggleStar(id){
+  try{
+    if (STAR.has(id)){ localStorage.removeItem(KT + id); STAR.delete(id); }
+    else { localStorage.setItem(KT + id, '1'); STAR.add(id); }
+  }catch(e){}
+  paintHeader();
+}
+
+/* ---------- state ---------- */
+const S = {
+  scope: sessionStorage.getItem('vb1_scope') || 'all',
+  mode: sessionStorage.getItem('vb1_mode') || 'memo',
+  sub: sessionStorage.getItem('vb1_sub') || 'mix',
+  deck: [], idx: 0, flipped: false,
+  qType: 'mix', qDeck: [], qi: 0, qScore: 0, answered: false, qChoices: [], picked: '',
+  spDeck: [], si: 0, spHint: 0, spDone: false, spTags: false,
+  mPairs: [], mWords: [], mSel: null, mDone: 0, mTried: 0, mStart: 0, mTimer: null, mSelEl: null
+};
+
+/* ---------- helpers ---------- */
+function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function esc(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function unitOf(n){ return UNITS.find(u => u.n === n) || { tag: '', hint: '', n: n }; }
+function scopeUnit(){ return S.scope === 'all' ? 0 : (S.scope === 'unknown' || S.scope === 'star') ? -1 : parseInt(S.scope, 10); }
+function filtered(){
+  if (S.scope === 'all') return WORDS;
+  if (S.scope === 'unknown') return WORDS.filter(w => statusOf(w.id) === 'u');
+  if (S.scope === 'star') return WORDS.filter(w => isStar(w.id));
+  const u = parseInt(S.scope, 10);
+  return WORDS.filter(w => w.u === u);
+}
+function scopeLabel(){
+  if (S.scope === 'all') return '전체 ' + WORDS.length + '단어';
+  if (S.scope === 'unknown') return '몰라요만 ' + filtered().length + '단어';
+  if (S.scope === 'star') return '찜한 단어 ' + filtered().length + '단어';
+  const u = parseInt(S.scope, 10);
+  return u + '과 · ' + unitOf(u).hint.split(' · ')[0];
+}
+function posKo(p){ return p === '동' ? '동사' : p === '명' ? '명사' : p === '형' ? '형용사' : p === '부' ? '부사' : p; }
+function say(text, ev){
+  if (ev) ev.stopPropagation();
+  if (!('speechSynthesis' in window)) return;
+  try{
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(String(text).replace(/[()]/g, ''));
+    u.lang = 'en-US'; u.rate = .92;
+    window.speechSynthesis.speak(u);
+  }catch(err){}
+}
+
+/* ---------- header ---------- */
+function paintHeader(){
+  let k = 0, u = 0;
+  for (const w of WORDS){ const s = statusOf(w.id); if (s === 'k') k++; else if (s === 'u') u++; }
+  document.getElementById('hd-k').textContent = k;
+  const pct = Math.round(k / WORDS.length * 100);
+  document.getElementById('hd-bar').style.width = pct + '%';
+  document.getElementById('hd-scope').textContent = scopeLabel();
+  document.getElementById('hd-note').textContent = '알아요 ' + k + ' · 몰라요 ' + u + ' · 찜 ' + STAR.size;
+}
+
+/* ---------- scope + modes ---------- */
+function renderScope(){
+  const el = document.getElementById('scope');
+  let h = '<button class="tab' + (S.scope === 'all' ? ' on' : '') + '" data-scope="all"><b>ALL</b><span>' + WORDS.length + '</span></button>';
+  for (const u of UNITS){
+    h += '<button class="tab' + (String(u.n) === S.scope ? ' on' : '') + '" data-scope="' + u.n + '"><b>' + u.n + '</b><span>' + u.count + '</span></button>';
+  }
+  const un = WORDS.filter(w => statusOf(w.id) === 'u').length;
+  h += '<button class="tab flag' + (S.scope === 'unknown' ? ' on' : '') + '" data-scope="unknown"><b>몰</b><span>' + un + '</span></button>';
+  h += '<button class="tab star' + (S.scope === 'star' ? ' on' : '') + '" data-scope="star"><b>찜</b><span>' + STAR.size + '</span></button>';
+  el.innerHTML = h;
+  el.querySelectorAll('[data-scope]').forEach(b => b.onclick = () => {
+    S.scope = b.dataset.scope; sessionStorage.setItem('vb1_scope', S.scope);
+    resetAll(); renderScope(); paintHeader(); render();
+  });
+}
+function renderModes(){
+  document.querySelectorAll('#modes .mode').forEach(b => {
+    b.classList.toggle('on', b.dataset.mode === S.mode);
+    b.onclick = () => { S.mode = b.dataset.mode; sessionStorage.setItem('vb1_mode', S.mode); resetAll(); render(); };
+  });
+}
+function resetAll(){
+  S.deck = []; S.idx = 0; S.flipped = false;
+  S.qDeck = []; S.qi = 0; S.qScore = 0; S.answered = false;
+  S.spDeck = []; S.si = 0; S.spHint = 0; S.spDone = false; S.spTags = false;
+  S.mPairs = []; S.mWords = []; S.mSel = null; S.mDone = 0; S.mTried = 0;
+  if (S.mTimer){ clearInterval(S.mTimer); S.mTimer = null; }
+}
+
+/* ---------- render root ---------- */
+function render(){
+  renderModes();
+  paintHeader();
+  const sub = document.getElementById('subbar');
+  const view = document.getElementById('view');
+  sub.innerHTML = '';
+  if (S.mode === 'syn'){
+    sub.innerHTML = '<div class="subbar" style="padding:0 0 10px">' +
+      [['syn', '유의어 고르기'], ['ant', '반의어 고르기'], ['match', '짝짓기'], ['mix', '혼합']].map(
+        ([k, t]) => '<button class="pill' + (S.sub === k ? ' on' : '') + '" data-sub="' + k + '">' + t + '</button>').join('') + '</div>';
+    sub.querySelectorAll('[data-sub]').forEach(b => b.onclick = () => {
+      S.sub = b.dataset.sub; sessionStorage.setItem('vb1_sub', S.sub); resetAll(); render();
+    });
+  }
+  if (S.mode === 'memo') renderMemo(view);
+  else if (S.mode === 'syn') (S.sub === 'match' ? renderMatch(view) : renderSyn(view));
+  else if (S.mode === 'recall') renderRecall(view);
+  else if (S.mode === 'spell') renderSpell(view);
+  else renderList(view);
+}
+
+/* ================= MEMO ================= */
+function buildDeck(){ S.deck = shuffle(filtered()); S.idx = 0; S.flipped = false; }
+function renderMemo(view){
+  if (!S.deck.length) buildDeck();
+  const list = S.deck;
+  if (!list.length){
+    view.innerHTML = '<div class="empty"><b>이 범위에 단어가 없어요</b>' +
+      (S.scope === 'unknown' ? '아직 몰라요로 표시한 단어가 없습니다. 카드에서 몰라요를 눌러 모아 보세요.' :
+       S.scope === 'star' ? '카드 오른쪽 위 ☆를 눌러 찜한 단어가 여기에 모입니다.' : '다른 단원을 골라 보세요.') +
+      '</div>';
+    return;
+  }
+  if (S.idx >= list.length) S.idx = 0;
+  const w = list[S.idx], u = unitOf(w.u), st = statusOf(w.id);
+  const pct = Math.round((S.idx + 1) / list.length * 100);
+  const longWord = w.en.length > 15;
+
+  view.innerHTML =
+  '<div class="study">' +
+    '<div class="rowline"><div class="tiny">' + (S.idx + 1) + ' / ' + list.length + '</div>' +
+      '<div style="display:flex;gap:6px"><button class="ghost" id="mPrev">◀</button><button class="ghost" id="mNext">▶</button></div></div>' +
+    '<div class="card" id="fc">' +
+      '<div class="c-top">' +
+        '<span class="utag">U' + w.u + ' · ' + esc(u.tag) + '</span>' +
+        '<span class="c-tools">' + (st === 'k' ? '<span class="tag syn" style="padding:3px 7px">알아요</span>' : st === 'u' ? '<span class="tag ant" style="padding:3px 7px">몰라요</span>' : '') +
+          '<button class="iconbtn star' + (isStar(w.id) ? ' on' : '') + '" id="fcStar">' + (isStar(w.id) ? '★' : '☆') + '</button>' +
+          '<button class="iconbtn" id="fcSay">🔊</button></span>' +
+      '</div>' +
+      '<div class="c-body">' +
+        '<div class="pos">' + esc(posKo(w.pos)) + '</div>' +
+        '<div class="word' + (longWord ? ' mid' : '') + '">' + esc(w.en) + '</div>' +
+        (S.flipped
+          ? '<div class="rule"></div>' +
+            '<div class="mean" style="font-size:' + (w.ko.length > 46 ? '15.5px' : '19px') + '">' + w.ko.split(';').map(s => esc(s.trim())).filter(Boolean).join('<span class="sep">·</span>') + '</div>' +
+            '<div class="tags">' + synAntTags(w) + '</div>' +
+            '<div class="hint">' + esc(u.hint) + '</div>'
+          : '<div class="hint">' + esc(u.hint) + '</div>' +
+            '<div class="taphint" style="font-size:12px;color:var(--muted)">탭해서 뜻 · 유의어 · 반의어 보기</div>') +
+      '</div>' +
+      '<div class="c-foot"><span class="taphint">' + (S.flipped ? '뜻 · SYN · ANT' : '카드를 탭하면 뜻이 열립니다') + '</span>' +
+        '<span class="tiny">' + pct + '%</span></div>' +
+    '</div>' +
+    '<div class="judge">' +
+      '<button class="jbtn u" id="judgeU">몰라요</button>' +
+      '<button class="jbtn k" id="judgeK">알아요</button>' +
+    '</div>' +
+  '</div>';
+
+  const fc = document.getElementById('fc');
+  fc.onclick = () => { S.flipped = !S.flipped; renderMemo(view); };
+  document.getElementById('fcStar').onclick = (e) => { e.stopPropagation(); toggleStar(w.id); renderScope(); renderMemo(view); };
+  document.getElementById('fcSay').onclick = (e) => { e.stopPropagation(); say(w.en); };
+  document.getElementById('mPrev').onclick = () => { S.idx = (S.idx - 1 + list.length) % list.length; S.flipped = false; renderMemo(view); };
+  document.getElementById('mNext').onclick = () => { S.idx = (S.idx + 1) % list.length; S.flipped = false; renderMemo(view); };
+  document.getElementById('judgeU').onclick = () => {
+    setStatus(w.id, 'u');
+    if (S.scope === 'unknown') { buildDeck(); } else { S.idx = (S.idx + 1) % list.length; }
+    S.flipped = false; renderScope(); renderMemo(view);
+  };
+  document.getElementById('judgeK').onclick = () => {
+    setStatus(w.id, 'k');
+    if (S.scope === 'unknown') { buildDeck(); } else { S.idx = (S.idx + 1) % list.length; }
+    S.flipped = false; renderScope(); renderMemo(view);
+  };
+}
+function synAntTags(w){
+  let h = '';
+  for (const s of w.syn) h += '<span class="tag syn"><i>SYN</i>' + esc(s[0]) + '<small>' + esc(s[1]) + '</small></span>';
+  for (const a of w.ant) h += '<span class="tag ant"><i>ANT</i>' + esc(a[0]) + '<small>' + esc(a[1]) + '</small></span>';
+  if (!h) h = '<span class="tag none">유의어·반의어 없음</span>';
+  return h;
+}
+
+/* ================= SYN / ANT quiz ================= */
+const TERMS = [];
+for (const w of WORDS){
+  for (const s of w.syn) TERMS.push({ e: s[0], k: s[1], pos: w.pos, kind: 'SYN' });
+  for (const a of w.ant) TERMS.push({ e: a[0], k: a[1], pos: w.pos, kind: 'ANT' });
+}
+function pickType(){
+  if (S.sub === 'syn' || S.sub === 'ant') return S.sub;
+  return Math.random() < .5 ? 'syn' : 'ant';
+}
+function startSynRound(){
+  const pool = filtered().filter(w => (S.sub === 'ant' ? w.ant.length : w.syn.length));
+  const n = Math.min(12, pool.length);
+  S.qDeck = shuffle(pool).slice(0, n);
+  S.qi = 0; S.qScore = 0; S.answered = false; S.qType = pickType();
+}
+function makeChoices(w, type){
+  const box = type === 'syn' ? w.syn : w.ant;
+  if (!box.length) return null;
+  const correct = box[Math.floor(Math.random() * box.length)];
+  const banned = new Set([w.en.toLowerCase()]);
+  for (const s of w.syn) banned.add(s[0].toLowerCase());
+  for (const a of w.ant) banned.add(a[0].toLowerCase());
+  const seen = new Set([correct[0].toLowerCase()]);
+  const distract = [];
+  // 1) 반대편 함정: 유의어 문제에 반의어 하나, 반의어 문제에 유의어 하나
+  const traps = (type === 'syn' ? w.ant : w.syn).filter(t => !seen.has(t[0].toLowerCase()));
+  if (traps.length){
+    const t = traps[Math.floor(Math.random() * traps.length)];
+    seen.add(t[0].toLowerCase()); distract.push(t);
+  }
+  // 2) 같은 품사의 다른 단어에서 채우기
+  const pools = [
+    TERMS.filter(t => t.pos === w.pos),
+    TERMS
+  ];
+  for (const pool of pools){
+    for (const t of shuffle(pool)){
+      if (distract.length >= 3) break;
+      const key = t.e.toLowerCase();
+      if (banned.has(key) || seen.has(key)) continue;
+      if (t.e.length > 22) continue;
+      if (type === 'syn' && t.kind === 'SYN' && Math.random() < 0.45) continue;
+      seen.add(key); distract.push([t.e, t.k]);
+    }
+    if (distract.length >= 3) break;
+  }
+  if (distract.length < 3) return null;
+  return { correct, opts: shuffle([correct, ...distract.slice(0, 3)]) };
+}
+function renderSyn(view){
+  if (!S.qDeck.length) startSynRound();
+  if (!S.qDeck.length){
+    view.innerHTML = '<div class="empty"><b>출제할 단어가 없어요</b>' +
+      (S.sub === 'ant' ? '이 범위에는 반의어가 등록된 단어가 없습니다. 유의어로 바꿔 보세요.' : '다른 단원이나 전체를 골라 보세요.') + '</div>';
+    return;
+  }
+  if (S.qi >= S.qDeck.length){
+    view.innerHTML = '<div class="study"><div class="qcard" style="text-align:center">' +
+      '<div class="qtype">round complete</div>' +
+      '<h2 style="margin:10px 0 4px;font-size:19px">' + (S.sub === 'ant' ? '반의어' : S.sub === 'syn' ? '유의어' : '유의어·반의어') + ' 라운드 완료</h2>' +
+      '<p style="font-family:\'Bodoni Moda\',serif;font-size:38px;margin:10px 0;color:var(--brass)">' + S.qScore + ' <span style="font-size:20px;color:var(--muted)">/ ' + S.qDeck.length + '</span></p>' +
+      '<p class="tiny" style="margin-bottom:14px">틀린 단어는 몰라요에 담겼어요</p>' +
+      '<button class="btn" id="again">새 문제로 다시</button></div></div>';
+    document.getElementById('again').onclick = () => { S.qDeck = []; renderSyn(view); };
+    return;
+  }
+  const w = S.qDeck[S.qi];
+  if (!S.qType || (S.sub === 'ant' && !w.ant.length) || (S.sub === 'syn' && !w.syn.length)) S.qType = pickType();
+  let built = makeChoices(w, S.qType);
+  if (!built){ S.qi++; return renderSyn(view); }
+  const { correct, opts } = built;
+  const pct = Math.round((S.qi + 1) / S.qDeck.length * 100);
+  const label = S.qType === 'syn' ? '이 단어의 유의어(SYN)는?' : '이 단어의 반의어(ANT)는?';
+  const longWord = w.en.length > 15;
+
+  view.innerHTML = '<div class="study">' +
+    '<div class="scoreline"><span class="tiny">' + (S.qi + 1) + ' / ' + S.qDeck.length + '</span>' +
+      '<span class="tiny" id="sc">정답 ' + S.qScore + '</span></div>' +
+    '<div class="qcard">' +
+      '<div class="c-top"><span class="utag">U' + w.u + ' · ' + esc(unitOf(w.u).tag) + '</span>' +
+        '<button class="iconbtn" id="qSay">🔊</button></div>' +
+      '<div class="qword" style="' + (longWord ? 'font-size:27px' : '') + '">' + esc(w.en) + '</div>' +
+      '<div class="qsub"><b>' + esc(posKo(w.pos)) + '</b> ' + esc(w.ko.split(';')[0]) + '</div>' +
+      '<div class="qtype">' + label + '</div>' +
+      '<div class="opts" id="opts">' +
+        opts.map((o, i) => '<button class="opt" data-i="' + i + '">' + esc(o[0]) + '<span>' + esc(o[1]) + '</span></button>').join('') +
+      '</div>' +
+      '<div id="exp"></div>' +
+    '</div></div>';
+
+  document.getElementById('qSay').onclick = (e) => say(w.en, e);
+  const expEl = document.getElementById('exp');
+  view.querySelectorAll('.opt').forEach(btn => {
+    btn.onclick = () => {
+      if (S.answered) return;
+      S.answered = true;
+      const chosen = opts[parseInt(btn.dataset.i, 10)];
+      const ok = chosen[0] === correct[0];
+      view.querySelectorAll('.opt').forEach(b => {
+        const o = opts[parseInt(b.dataset.i, 10)];
+        if (o[0] === correct[0]) b.classList.add('ok');
+        else if (b === btn) b.classList.add('bad');
+        else b.classList.add('mute');
+      });
+      if (ok){ S.qScore++; setStatus(w.id, 'k'); } else { setStatus(w.id, 'u'); }
+      const scEl = document.getElementById('sc'); if (scEl) scEl.textContent = '정답 ' + S.qScore;
+      const done = S.qi + 1 >= S.qDeck.length;
+      expEl.innerHTML = '<div class="explain">' +
+        '<div class="exp-h"><b>' + esc(w.en) + '</b><span>' + esc(posKo(w.pos)) + ' ' + esc(w.ko) + '</span></div>' +
+        '<div class="exp-row"><em>' + (S.qType === 'syn' ? 'SYN' : 'ANT') + '</em>정답 ' + esc(correct[0]) + '<span>' + esc(correct[1]) + '</span></div>' +
+        (S.qType === 'syn' && w.ant.length ? '<div class="exp-row"><em class="r">ANT</em>' + esc(w.ant.map(a => a[0]).join(', ')) + '</div>' : '') +
+        (S.qType === 'ant' && w.syn.length ? '<div class="exp-row"><em>SYN</em>' + esc(w.syn.map(s => s[0]).join(', ')) + '</div>' : '') +
+        '</div>' +
+        '<button class="btn" style="margin-top:10px" id="qNext">' + (done ? '결과 보기' : '다음 문제') + '</button>';
+      document.getElementById('qNext').onclick = () => {
+        S.qi++; S.answered = false; S.qType = pickType();
+        renderSyn(view);
+      };
+    };
+  });
+}
+
+/* ================= MATCH ================= */
+function startMatch(){
+  const pool = shuffle(filtered().filter(w => w.syn.length || w.ant.length));
+  const used = new Set();
+  S.mPairs = [];
+  for (const w of pool){
+    if (S.mPairs.length >= 6) break;
+    const cand = [];
+    if (w.ant.length) for (const a of w.ant) cand.push({ t: a, kind: 'ANT' });
+    for (const s of w.syn) cand.push({ t: s, kind: 'SYN' });
+    const ok = shuffle(cand).find(c => !used.has(c.t[0].toLowerCase()) && c.t[0].length <= 22);
+    if (!ok) continue;
+    used.add(ok.t[0].toLowerCase());
+    S.mPairs.push({ w, term: ok.t, kind: ok.kind });
+  }
+  S.mWords = shuffle(S.mPairs);
+  S.mSel = null; S.mDone = 0; S.mTried = 0;
+  if (S.mTimer) clearInterval(S.mTimer); S.mTimer = null; S.mStart = 0;
+}
+function renderMatch(view){
+  if (!S.mPairs.length) startMatch();
+  if (!S.mPairs.length){
+    view.innerHTML = '<div class="empty"><b>짝지을 단어가 없어요</b>다른 단원이나 전체를 골라 보세요.</div>';
+    return;
+  }
+  if (S.mDone >= S.mPairs.length){
+    const secs = Math.round((Date.now() - S.mStart) / 1000);
+    view.innerHTML = '<div class="study"><div class="qcard" style="text-align:center">' +
+      '<div class="qtype">match clear</div>' +
+      '<p style="font-family:\'Bodoni Moda\',serif;font-size:34px;margin:12px 0 2px;color:var(--brass)">' + S.mPairs.length + ' / ' + S.mPairs.length + '</p>' +
+      '<p class="tiny">' + secs + '초 · 시도 ' + S.mTried + '회</p>' +
+      '<button class="btn" style="margin-top:14px" id="mAgain">새 판</button></div></div>';
+    document.getElementById('mAgain').onclick = () => { S.mPairs = []; renderMatch(view); };
+    return;
+  }
+  if (!S.mStart) S.mStart = Date.now();
+
+  view.innerHTML = '<div class="study">' +
+    '<div class="mhead"><span>남은 짝 ' + (S.mPairs.length - S.mDone) + '</span><span>시도 ' + S.mTried + '</span></div>' +
+    '<div class="mgrid"><div class="mcol" id="colL">' +
+      S.mPairs.map(p => '<button class="mtile" data-side="l" data-id="' + p.w.id + '">' + esc(p.w.en) + '<small>' + esc(p.w.pos) + ' ' + esc(p.w.ko.split(';')[0]) + '</small></button>').join('') +
+      '</div><div class="mcol" id="colR">' +
+      S.mWords.map(p => '<button class="mtile" data-side="r" data-id="' + p.w.id + '"><span style="font-family:\'Barlow Condensed\',sans-serif;font-size:9px;letter-spacing:.12em;opacity:.6">' + p.kind + '</span>' + esc(p.term[0]) + '<small>' + esc(p.term[1]) + '</small></button>').join('') +
+      '</div></div>' +
+    '<p class="tiny" style="text-align:center;margin-top:10px">왼쪽 단어와 오른쪽 SYN/ANT를 차례로 탭하세요</p></div>';
+
+  const tiles = view.querySelectorAll('.mtile');
+  tiles.forEach(t => t.onclick = () => {
+    if (t.classList.contains('done')) return;
+    const side = t.dataset.side;
+    if (!S.mSel){ S.mSel = { side, id: t.dataset.id, el: t }; t.classList.add('sel'); return; }
+    if (S.mSel.side === side){ S.mSel.el.classList.remove('sel'); S.mSel = { side, id: t.dataset.id, el: t }; t.classList.add('sel'); return; }
+    // compare
+    const a = S.mSel, b = { side, id: t.dataset.id, el: t };
+    S.mTried++;
+    if (a.id === b.id){
+      a.el.classList.remove('sel');
+      a.el.classList.add('done'); b.el.classList.add('done');
+      S.mDone++;
+      const w = WBY.get(a.id);
+      setStatus(a.id, 'k');
+      S.mSel = null;
+      if (S.mDone >= S.mPairs.length){ renderMatch(view); }
+      else { document.querySelector('.mhead').firstElementChild.textContent = '남은 짝 ' + (S.mPairs.length - S.mDone); document.querySelector('.mhead').lastElementChild.textContent = '시도 ' + S.mTried; }
+    } else {
+      a.el.classList.remove('sel');
+      a.el.classList.add('err'); b.el.classList.add('err');
+      S.mSel = null;
+      setTimeout(() => { a.el.classList.remove('err'); b.el.classList.remove('err'); }, 420);
+    }
+  });
+}
+
+/* ================= RECALL ================= */
+function startRecall(){
+  const pool = filtered();
+  S.qDeck = shuffle(pool).slice(0, Math.min(15, pool.length));
+  S.qi = 0; S.qScore = 0; S.answered = false;
+}
+function renderRecall(view){
+  if (!S.qDeck.length) startRecall();
+  if (!S.qDeck.length){ view.innerHTML = '<div class="empty"><b>출제할 단어가 없어요</b>다른 범위를 골라 보세요.</div>'; return; }
+  if (S.qi >= S.qDeck.length){
+    view.innerHTML = '<div class="study"><div class="qcard" style="text-align:center">' +
+      '<div class="qtype">recall complete</div>' +
+      '<h2 style="margin:10px 0 4px;font-size:19px">뜻 맞추기 완료</h2>' +
+      '<p style="font-family:\'Bodoni Moda\',serif;font-size:38px;margin:10px 0;color:var(--brass)">' + S.qScore + ' <span style="font-size:20px;color:var(--muted)">/ ' + S.qDeck.length + '</span></p>' +
+      '<p class="tiny" style="margin-bottom:14px">틀린 단어는 몰라요에 담겼어요</p>' +
+      '<button class="btn" id="again">새 문제로 다시</button></div></div>';
+    document.getElementById('again').onclick = () => { S.qDeck = []; renderRecall(view); };
+    return;
+  }
+  const w = S.qDeck[S.qi];
+  let pool = WORDS.filter(x => x.id !== w.id && x.ko !== w.ko && x.pos === w.pos && Math.abs(x.ko.length - w.ko.length) < 18);
+  let others = shuffle(pool).slice(0, 3);
+  if (others.length < 3){
+    const more = shuffle(WORDS.filter(x => x.id !== w.id && x.ko !== w.ko && !others.some(o => o.id === x.id)));
+    others = others.concat(more).slice(0, 3);
+  }
+  const opts = shuffle([w, ...others]);
+  view.innerHTML = '<div class="study">' +
+    '<div class="scoreline"><span class="tiny">' + (S.qi + 1) + ' / ' + S.qDeck.length + '</span><span class="tiny">정답 ' + S.qScore + '</span></div>' +
+    '<div class="qcard"><div class="c-top"><span class="utag">U' + w.u + ' · ' + esc(unitOf(w.u).tag) + '</span>' +
+      '<button class="iconbtn" id="rSay">🔊</button></div>' +
+      '<div class="qword" style="' + (w.en.length > 15 ? 'font-size:26px' : '') + '">' + esc(w.en) + '</div>' +
+      '<div class="qsub">' + esc(posKo(w.pos)) + ' · 뜻을 고르세요</div>' +
+      '<div class="opts" id="opts">' + opts.map((o, i) => '<button class="opt" data-i="' + i + '">' + esc(o.ko.split(';')[0]) + '</button>').join('') + '</div>' +
+      '<div id="exp"></div></div></div>';
+  document.getElementById('rSay').onclick = (e) => say(w.en, e);
+  const expEl = document.getElementById('exp');
+  view.querySelectorAll('.opt').forEach(btn => {
+    btn.onclick = () => {
+      if (S.answered) return;
+      S.answered = true;
+      const o = opts[parseInt(btn.dataset.i, 10)];
+      const ok = o.id === w.id;
+      view.querySelectorAll('.opt').forEach(b => {
+        const oo = opts[parseInt(b.dataset.i, 10)];
+        if (oo.id === w.id) b.classList.add('ok');
+        else if (b === btn) b.classList.add('bad');
+        else b.classList.add('mute');
+      });
+      if (ok){ S.qScore++; setStatus(w.id, 'k'); } else setStatus(w.id, 'u');
+      expEl.innerHTML = '<div class="explain"><div class="exp-h"><b>' + esc(w.en) + '</b><span>' + esc(w.ko) + '</span></div>' +
+        '<div class="exp-row"><em>SYN</em>' + esc(w.syn.map(s => s[0]).join(', ') || '—') + '</div>' +
+        '<div class="exp-row"><em class="r">ANT</em>' + esc(w.ant.map(a => a[0]).join(', ') || '—') + '</div></div>' +
+        '<button class="btn" style="margin-top:10px" id="qNext">' + (S.qi + 1 >= S.qDeck.length ? '결과 보기' : '다음 단어') + '</button>';
+      document.getElementById('qNext').onclick = () => { S.qi++; S.answered = false; renderRecall(view); };
+    };
+  });
+}
+
+/* ================= SPELL ================= */
+function startSpell(){
+  const pool = filtered();
+  S.spDeck = shuffle(pool).slice(0, Math.min(15, pool.length));
+  S.si = 0; S.spHint = 0; S.spDone = false; S.spTags = false;
+}
+function normS(s){
+  return String(s).toLowerCase()
+    .replace(/[\u2018\u2019']/g, '')
+    .replace(/[^a-z0-9\s\/]/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+}
+function answers(en){
+  const out = new Set();
+  const raw = en.toLowerCase().replace(/[\u2018\u2019]/g, "'");
+  out.add(normS(raw));
+  out.add(normS(raw.replace(/\([^)]*\)/g, ' ')));
+  if (raw.indexOf('/') >= 0){
+    for (const p of raw.split('/')) out.add(normS(p));
+  }
+  return [...out].filter(Boolean);
+}
+function maskOf(en, level){
+  if (level === 0) return en.replace(/[a-zA-Z]/g, '_').replace(/\([^)]*\)/g, '');
+  return en.split(' ').map(w => w.charAt(0) + w.slice(1).replace(/[a-zA-Z]/g, '_')).join(' ');
+}
+function renderSpell(view){
+  if (!S.spDeck.length) startSpell();
+  if (!S.spDeck.length){ view.innerHTML = '<div class="empty"><b>출제할 단어가 없어요</b>다른 범위를 골라 보세요.</div>'; return; }
+  if (S.si >= S.spDeck.length){
+    view.innerHTML = '<div class="study"><div class="qcard" style="text-align:center">' +
+      '<div class="qtype">spell complete</div><h2 style="margin:10px 0;font-size:19px">철자 입력 완료</h2>' +
+      '<button class="btn" id="again">새 문제로 다시</button></div></div>';
+    document.getElementById('again').onclick = () => { S.spDeck = []; renderSpell(view); };
+    return;
+  }
+  const w = S.spDeck[S.si];
+  view.innerHTML = '<div class="study">' +
+    '<div class="scoreline"><span class="tiny">' + (S.si + 1) + ' / ' + S.spDeck.length + '</span><span class="tiny">U' + w.u + ' ' + esc(unitOf(w.u).tag) + '</span></div>' +
+    '<div class="qcard">' +
+      '<div class="exp-h" style="font-size:16px;line-height:1.4">' + esc(w.ko.split(';').slice(0, 2).join('; ')) + '<span>' + esc(w.pos) + '</span></div>' +
+      '<div class="hint" style="color:var(--muted);font-size:11.5px;margin-top:6px;padding:0">' + esc(unitOf(w.u).hint) + '</div>' +
+      '<div class="mask" id="mask">' + (S.spHint ? esc(maskOf(w.en, S.spHint - 1)) : '뜻에 맞는 영단어를 입력하세요') + '</div>' +
+      '<input class="sinput" id="sIn" placeholder="영어로 입력" autocomplete="off" autocapitalize="none" spellcheck="false">' +
+      '<div class="fb" id="fb"></div>' +
+      '<div class="three"><button class="ghost" id="hintBtn">철자 힌트</button><button class="ghost" id="synBtn">SYN·ANT</button><button class="ghost" id="giveBtn">정답</button></div>' +
+      '<button class="btn" id="okBtn" style="margin-top:8px">확인</button>' +
+      '<div class="tags" id="spTags" style="margin-top:10px">' + (S.spTags ? synAntTags(w) : '') + '</div>' +
+    '</div></div>';
+  const inp = document.getElementById('sIn'), fb = document.getElementById('fb');
+  inp.focus();
+  const check = () => {
+    const v = normS(inp.value);
+    if (!v) return;
+    if (answers(w.en).indexOf(v) >= 0){
+      fb.className = 'fb ok'; fb.textContent = '정답! ' + w.en;
+      setStatus(w.id, 'k'); say(w.en);
+      setTimeout(() => { S.si++; S.spHint = 0; S.spTags = false; renderSpell(view); }, 700);
+    } else {
+      fb.className = 'fb bad'; fb.textContent = '아쉬워요. 철자를 다시 확인해 보세요.';
+      setStatus(w.id, 'u');
+      inp.select();
+    }
+  };
+  document.getElementById('okBtn').onclick = check;
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+  document.getElementById('hintBtn').onclick = () => {
+    S.spHint = Math.min(2, S.spHint + 1);
+    document.getElementById('mask').textContent = maskOf(w.en, S.spHint - 1);
+    inp.focus();
+  };
+  document.getElementById('synBtn').onclick = () => {
+    S.spTags = !S.spTags;
+    document.getElementById('spTags').innerHTML = S.spTags ? synAntTags(w) : '';
+    document.getElementById('synBtn').classList.toggle('on', S.spTags);
+    inp.focus();
+  };
+  document.getElementById('giveBtn').onclick = () => {
+    fb.className = 'fb'; fb.style.color = 'var(--brass)'; fb.textContent = '정답: ' + w.en;
+    setStatus(w.id, 'u');
+    document.getElementById('spTags').innerHTML = synAntTags(w);
+    setTimeout(() => { S.si++; S.spHint = 0; S.spTags = false; renderSpell(view); }, 1400);
+  };
+}
+
+/* ================= LIST ================= */
+let searchQ = '';
+function renderList(view){
+  const list = filtered();
+  const q = searchQ.trim().toLowerCase();
+  const matched = q ? list.filter(w =>
+      w.en.toLowerCase().indexOf(q) >= 0 || w.ko.indexOf(q) >= 0 ||
+      w.syn.some(s => s[0].toLowerCase().indexOf(q) >= 0 || s[1].indexOf(q) >= 0) ||
+      w.ant.some(a => a[0].toLowerCase().indexOf(q) >= 0 || a[1].indexOf(q) >= 0)) : list;
+
+  let h = '<div class="study" style="max-width:none">' +
+    '<input class="srch" id="srch" placeholder="영단어 · 뜻 · 유의어 · 반의어 검색" value="' + esc(searchQ) + '">' +
+    '<div class="legend"><span><i class="dot" style="background:var(--ok)"></i>알아요</span>' +
+      '<span><i class="dot" style="background:var(--ant)"></i>몰라요</span>' +
+      '<span><i class="dot" style="background:var(--brass)"></i>찜</span>' +
+      '<span style="margin-left:auto;font-family:\'JetBrains Mono\',monospace">' + matched.length + ' / ' + list.length + '</span></div>';
+  if (!matched.length){
+    h += '<div class="empty"><b>찾는 단어가 없어요</b>철자를 줄이거나 다른 범위로 바꿔 보세요.</div>';
+  } else {
+    const groups = new Map();
+    for (const w of matched){ if (!groups.has(w.u)) groups.set(w.u, []); groups.get(w.u).push(w); }
+    h += '<div class="listgrid">';
+    for (const [u, ws] of [...groups.entries()].sort((a, b) => a[0] - b[0])){
+      h += '<div class="ugroup"><div class="uhead">Unit ' + u + ' · ' + esc(unitOf(u).tag) + '</div>';
+      for (const w of ws){
+        const st = statusOf(w.id);
+        h += '<div class="item ' + (st === 'k' ? 'kn' : st === 'u' ? 'unk' : '') + '">' +
+          '<div class="imain"><div class="ien">' + esc(w.en) + '<span class="p">' + esc(w.pos) + '</span></div>' +
+          '<div class="iko">' + esc(w.ko) + '</div>' +
+          '<div class="itags">' + synAntTags(w) + '</div></div>' +
+          '<div class="iacts">' +
+            '<button class="sbtn ' + (isStar(w.id) ? 'on' : '') + '" data-star="' + w.id + '">' + (isStar(w.id) ? '★' : '☆') + '</button>' +
+            '<button class="sbtn ' + (st === 'k' ? 'k' : '') + '" data-k="' + w.id + '" aria-label="알아요">✓</button>' +
+            '<button class="sbtn ' + (st === 'u' ? 'u' : '') + '" data-u="' + w.id + '" aria-label="몰라요">✕</button>' +
+          '</div></div>';
+      }
+      h += '</div>';
+    }
+    h += '</div>';
+  }
+  h += '</div>';
+  view.innerHTML = h;
+
+  const inp = document.getElementById('srch');
+  inp.addEventListener('input', () => {
+    searchQ = inp.value;
+    const pos = inp.selectionStart;
+    renderList(view);
+    const again = document.getElementById('srch');
+    again.focus(); try{ again.setSelectionRange(pos, pos); }catch(e){}
+  });
+  view.querySelectorAll('[data-star]').forEach(b => b.onclick = () => { toggleStar(b.dataset.star); renderScope(); renderList(view); });
+  view.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
+    const id = b.dataset.k; setStatus(id, statusOf(id) === 'k' ? '' : 'k'); renderScope(); renderList(view);
+  });
+  view.querySelectorAll('[data-u]').forEach(b => b.onclick = () => {
+    const id = b.dataset.u; setStatus(id, statusOf(id) === 'u' ? '' : 'u'); renderScope(); renderList(view);
+  });
+}
+
+/* ---------- boot ---------- */
+renderScope();
+render();
+</script>
+</body>
+</html>
