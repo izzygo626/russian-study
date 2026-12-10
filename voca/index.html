@@ -515,6 +515,13 @@ function pickType(){
   if (S.sub === 'syn' || S.sub === 'ant') return S.sub;
   return Math.random() < .5 ? 'syn' : 'ant';
 }
+function typeFor(w){
+  if (S.sub === 'syn') return 'syn';
+  if (S.sub === 'ant') return 'ant';
+  if (S.qType === 'ant' && !w.ant.length) return 'syn';
+  if (S.qType === 'syn' && !w.syn.length) return 'ant';
+  return S.qType || pickType();
+}
 function startSynRound(){
   const pool = filtered().filter(w => (S.sub === 'ant' ? w.ant.length : w.syn.length));
   const n = Math.min(12, pool.length);
@@ -552,6 +559,14 @@ function makeChoices(w, type){
     }
     if (distract.length >= 3) break;
   }
+  if (distract.length < 3){
+    for (const t of shuffle(TERMS)){
+      if (distract.length >= 3) break;
+      const key = t.e.toLowerCase();
+      if (banned.has(key) || seen.has(key)) continue;
+      seen.add(key); distract.push([t.e, t.k]);
+    }
+  }
   if (distract.length < 3) return null;
   return { correct, opts: shuffle([correct, ...distract.slice(0, 3)]) };
 }
@@ -573,9 +588,9 @@ function renderSyn(view){
     return;
   }
   const w = S.qDeck[S.qi];
-  if (!S.qType || (S.sub === 'ant' && !w.ant.length) || (S.sub === 'syn' && !w.syn.length)) S.qType = pickType();
+  S.qType = typeFor(w);
   let built = makeChoices(w, S.qType);
-  if (!built){ S.qi++; return renderSyn(view); }
+  if (!built){ S.qi++; S.qType = pickType(); return renderSyn(view); }
   const { correct, opts } = built;
   const pct = Math.round((S.qi + 1) / S.qDeck.length * 100);
   const label = S.qType === 'syn' ? '이 단어의 유의어(SYN)는?' : '이 단어의 반의어(ANT)는?';
